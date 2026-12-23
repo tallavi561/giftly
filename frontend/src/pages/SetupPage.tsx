@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BRAND_NAME } from '../lib/brand.js';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -88,7 +89,7 @@ export default function SetupPage() {
     <div className="setup-root">
       <div className="setup-card">
         <div className="setup-card-header">
-          <h1>ברוכים הבאים ל-Giftly</h1>
+          <h1>ברוכים הבאים ל-{BRAND_NAME}</h1>
           <p>בואו נכיר אתכם קצת יותר כדי שנוכל להציע את המתנות המושלמות.</p>
         </div>
 

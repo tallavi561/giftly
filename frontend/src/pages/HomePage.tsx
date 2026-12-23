@@ -3,7 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import type { Contact, Event, MatchedDeal } from '../types/index.js';
-import { nextEventOccurrence, daysUntil, gradientForCategory } from '../lib/utils.js';
+import GiftBox from '../components/GiftBox.js';
+import Avatar from '../components/Avatar.js';
+import { confettiFrom, prefersReducedMotion } from '../lib/confetti.js';
+import { wrapFor } from '../lib/wraps.js';
+import SkeletonCards from '../components/SkeletonCards.js';
+import { nextEventOccurrence, daysUntil } from '../lib/utils.js';
 
 const logger = new Logger('HomePage');
 
@@ -12,6 +17,13 @@ const EVENT_TYPE_ICONS: Record<string, string> = {
   'יום נישואין': 'favorite',
   'חג': 'celebration',
   'סיום לימודים': 'school',
+};
+
+// Each occasion keeps one color so the list can be scanned without reading it.
+const EVENT_TYPE_TONES: Record<string, string> = {
+  'יום נישואין': 'rose',
+  'חג': 'amber',
+  'סיום לימודים': 'teal',
 };
 
 function formatCountdown(days: number): string {
@@ -44,6 +56,7 @@ export default function HomePage() {
   const [unratedSuggestions, setUnratedSuggestions] = useState(0);
   const [deals, setDeals] = useState<MatchedDeal[]>([]);
   const [loading, setLoading] = useState(true);
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -84,17 +97,27 @@ export default function HomePage() {
   }, [contacts, events]);
 
   const [spotlight, ...rest] = upcoming;
+
+  // Pop the lid and throw confetti, then move on to the gift search.
+  function openGift(card: Element) {
+    if (!spotlight || opening) return;
+    const target = `/contact/${spotlight.contact.id}/find-gift?event=${spotlight.eventId}`;
+    if (prefersReducedMotion()) { navigate(target); return; }
+    setOpening(true);
+    confettiFrom(card.querySelector('.gift-box') ?? card, 120);
+    setTimeout(() => navigate(target), 750);
+  }
   const upcomingByContact = useMemo(() => new Map(upcoming.map(u => [u.contact.id, u])), [upcoming]);
 
   return (
     <>
       <section className="home-hero-text">
-        <h1>היי, מוכנים לחגוג? ✨</h1>
+        <h1>היי, מוכנים לחגוג?</h1>
         <p>הנה האירועים הקרובים ששווה להתכונן אליהם</p>
       </section>
 
       {loading ? (
-        <p style={{ color: 'var(--on-surface-variant)', marginTop: 32 }}>טוען...</p>
+        <SkeletonCards hero />
       ) : !spotlight ? (
         <div className="empty-state" style={{ marginTop: 20 }}>
           <span className="material-symbols-outlined">event_available</span>
@@ -109,30 +132,23 @@ export default function HomePage() {
             const firstName = name.trim().split(' ')[0];
             return (
               <section
-                className="home-spotlight-card"
-                onClick={() => navigate(`/contact/${spotlight.contact.id}/find-gift?event=${spotlight.eventId}`)}
+                className="hero gift-host"
+                onClick={e => openGift(e.currentTarget)}
               >
-                <div className="home-spotlight-tag">
-                  <span className="material-symbols-outlined icon-fill">{EVENT_TYPE_ICONS[spotlight.type] ?? 'event'}</span>
-                  <span>{spotlight.type}</span>
-                </div>
-                <div className="home-spotlight-info">
-                  <div className="home-spotlight-person">
-                    <div className="home-spotlight-avatar">{name.trim().charAt(0)}</div>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="home-spotlight-name">{firstName}</div>
-                      <div className="home-spotlight-date">{spotlight.occurrence.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}</div>
-                    </div>
+                <div className="hero-paper" />
+                <GiftBox open={opening} className="hero-gift" />
+                <div className="hero-text">
+                  <div className="hero-tag">
+                    <span className="material-symbols-outlined icon-fill">{EVENT_TYPE_ICONS[spotlight.type] ?? 'event'}</span>
+                    {spotlight.type}, {spotlight.occurrence.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}
                   </div>
-                  <div className="home-spotlight-countdown">
-                    <div className="days">{spotlight.days}</div>
-                    <div className="label">ימים נותרו</div>
-                  </div>
-                </div>
+                  <div className="hero-name">{firstName}</div>
+                  <div className="hero-countdown">{formatCountdown(spotlight.days)}</div>
                 <button type="button" className="home-spotlight-btn">
                   <span className="material-symbols-outlined">auto_awesome</span>
                   <span>חפש מתנות מותאמות</span>
                 </button>
+                </div>
               </section>
             );
           })()}
@@ -170,13 +186,13 @@ export default function HomePage() {
                     ? `${upcomingForContact.type} ל${namesText} (${formatDealTiming(upcomingForContact.days)})`
                     : namesText;
                   return (
-                    <a key={m.deal.id} className="home-deal-card" href={m.deal.source_url} target="_blank" rel="noreferrer">
-                      {m.deal.discount_pct != null && <span className="home-deal-badge">{m.deal.discount_pct}%-</span>}
+                    <a key={m.deal.id} className="home-deal-card gift-host" href={m.deal.source_url} target="_blank" rel="noreferrer">
+                      {m.deal.discount_pct != null && <span className="home-deal-badge">-{m.deal.discount_pct}%</span>}
                       {m.deal.image_url ? (
                         <img className="home-deal-img" src={m.deal.image_url} alt={m.deal.title} />
                       ) : (
-                        <div className="home-deal-img home-deal-img-placeholder" style={{ background: gradientForCategory(m.category_label) }}>
-                          <span className="material-symbols-outlined">card_giftcard</span>
+                        <div className={`home-deal-img home-deal-img-placeholder ${wrapFor(m.category_label)}`}>
+                          <span className="material-symbols-outlined icon-fill">featured_seasonal_and_gifts</span>
                         </div>
                       )}
                       <div className="home-deal-for-event">
@@ -233,15 +249,16 @@ export default function HomePage() {
                   return (
                     <div key={item.contact.id} className="home-event-card-item" onClick={() => navigate(`/contact/${item.contact.id}`)}>
                       <div className="home-event-item-right">
-                        <div className="home-event-item-icon">
-                          <span className="material-symbols-outlined">{EVENT_TYPE_ICONS[item.type] ?? 'event'}</span>
+                        <div className={`home-event-item-icon ${EVENT_TYPE_TONES[item.type] ?? ''}`}>
+                          <Avatar name={name} gender={item.contact.gender} birthDate={item.contact.birth_date} avatarMode={item.contact.avatar_mode} avatarUrl={item.contact.avatar_url} size={52} />
+                          <span className="material-symbols-outlined icon-fill">{EVENT_TYPE_ICONS[item.type] ?? 'event'}</span>
                         </div>
                         <div className="home-event-item-info">
                           <h4>{item.type} ל{name}</h4>
                           <p>{item.occurrence.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}</p>
                         </div>
                       </div>
-                      <span className="home-event-item-tag">{formatCountdown(item.days)}</span>
+                      <span className={`home-event-item-tag${item.days <= 7 ? ' soon' : ''}`}>{formatCountdown(item.days)}</span>
                     </div>
                   );
                 })}

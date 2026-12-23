@@ -3,7 +3,10 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import { useShellConfig } from '../components/AppShellLayout.js';
-import { gradientForCategory } from '../lib/utils.js';
+import { wrapFor } from '../lib/wraps.js';
+import { confettiFrom } from '../lib/confetti.js';
+import GiftBox from '../components/GiftBox.js';
+import Unwrap from '../components/Unwrap.js';
 import { nextEventOccurrence, daysUntil } from '../lib/utils.js';
 import type { Contact, Event, Recommendation } from '../types/index.js';
 
@@ -27,11 +30,10 @@ function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: bo
       {rec.image_url ? (
         <img className="mg-feed-img" src={rec.image_url} alt={rec.title} />
       ) : (
-        <div className="mg-feed-img mg-feed-placeholder" style={{ background: gradientForCategory(rec.category) }}>
-          <span className="material-symbols-outlined">card_giftcard</span>
+        <div className={`mg-feed-img mg-feed-placeholder ${wrapFor(rec.category)}`}>
+          <GiftBox open />
         </div>
       )}
-      <div className="mg-feed-scrim" />
       <div className="mg-feed-content">
         {rec.score != null && (
           <span className="mg-feed-badge">
@@ -54,7 +56,7 @@ function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: bo
               <span className="material-symbols-outlined">close</span>
               לא מתאים
             </button>
-            <button type="button" className={`find-gift-fit-btn fit${fit === 'FIT' ? ' active' : ''}`} onClick={() => onRate(rec.id, 'FIT')}>
+            <button type="button" className={`find-gift-fit-btn fit${fit === 'FIT' ? ' active' : ''}`} onClick={e => { confettiFrom(e.currentTarget); onRate(rec.id, 'FIT'); }}>
               <span className="material-symbols-outlined">favorite</span>
               מתאים!
             </button>
@@ -72,6 +74,7 @@ function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: bo
           )}
         </div>
       </div>
+      <Unwrap active={isActive} wrap={wrapFor(rec.id + rec.title)} />
     </section>
   );
 }
@@ -208,8 +211,8 @@ export default function FindGiftPage() {
         </div>
       ) : loading ? (
         <div className="ai-loader" style={{ paddingTop: 120 }}>
-          <div className="ai-loader-dots"><span /><span /><span /></div>
-          <p className="ai-loader-text">✨ ה-AI מחפש מתנות מושלמות...</p>
+          <GiftBox className="gift-box-shaking" />
+          <p className="ai-loader-text">ה-AI מחפש מתנות מושלמות...</p>
         </div>
       ) : (
         <div className="mg-feed-wrap">

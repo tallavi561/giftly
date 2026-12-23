@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import { useShellConfig } from '../components/AppShellLayout.js';
-import { gradientForCategory } from '../lib/utils.js';
+import { wrapFor } from '../lib/wraps.js';
+import { confettiFrom } from '../lib/confetti.js';
+import GiftBox from '../components/GiftBox.js';
+import Unwrap from '../components/Unwrap.js';
 
 const logger = new Logger('MyGiftsPage');
 
@@ -26,33 +29,6 @@ const REASON_LABELS: Record<FeedbackReason, string> = {
   WRONG_PRODUCT: 'הרעיון בסדר, המוצר הזה לא',
   TOO_GENERIC: 'לא מספיק מיוחד',
 };
-
-function burstCelebration(container: HTMLElement) {
-  const colors = ['#D4AF37', '#5851DB', '#ffffff'];
-  const symbols = ['star', 'favorite', 'auto_awesome'];
-  for (let i = 0; i < 16; i++) {
-    const particle = document.createElement('span');
-    particle.className = 'material-symbols-outlined mg-particle';
-    particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    particle.style.color = colors[Math.floor(Math.random() * colors.length)];
-    particle.style.left = (35 + Math.random() * 30) + '%';
-    particle.style.bottom = '140px';
-    particle.style.fontSize = (20 + Math.random() * 20) + 'px';
-    particle.style.fontVariationSettings = "'FILL' 1";
-    const duration = 0.8 + Math.random() * 0.7;
-    const tx = (Math.random() * 200 - 100) + 'px';
-    const ty = -(100 + Math.random() * 180) + 'px';
-    particle.animate(
-      [
-        { transform: 'translate(0,0) scale(0.5)', opacity: 1 },
-        { transform: `translate(${tx}, ${ty}) scale(1.4) rotate(${Math.random() * 180}deg)`, opacity: 0 },
-      ],
-      { duration: duration * 1000, easing: 'ease-out', fill: 'forwards' },
-    );
-    container.appendChild(particle);
-    setTimeout(() => particle.remove(), duration * 1000);
-  }
-}
 
 function StarRating({ value, big, onChange }: { value: number | null; big?: boolean; onChange: (r: number) => void }) {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -92,7 +68,7 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
     if (r <= 3) { setPendingRating(r); return; }
     setPendingRating(null);
     onRate(s.id, r);
-    if (r === 5 && cardRef.current) burstCelebration(cardRef.current);
+    if (r === 5 && cardRef.current) confettiFrom(cardRef.current.querySelector('.mg-star-rating') ?? cardRef.current);
   }
 
   function handleReasonPick(reason: FeedbackReason) {
@@ -106,11 +82,10 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
       {s.image_url ? (
         <img className="mg-feed-img" src={s.image_url} alt={s.title} />
       ) : (
-        <div className="mg-feed-img mg-feed-placeholder" style={{ background: gradientForCategory(s.category) }}>
-          <span className="material-symbols-outlined">card_giftcard</span>
+        <div className={`mg-feed-img mg-feed-placeholder ${wrapFor(s.category)}`}>
+          <GiftBox open />
         </div>
       )}
-      <div className="mg-feed-scrim" />
       <div className="mg-feed-content">
         {s.rating === null ? (
           <span className="mg-feed-badge">הצעה בשבילך</span>
@@ -159,6 +134,7 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
           )}
         </div>
       </div>
+      <Unwrap active={isActive} wrap={wrapFor(s.id + s.title)} />
     </section>
   );
 }

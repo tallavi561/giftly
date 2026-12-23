@@ -197,7 +197,7 @@ export default function CalendarPage() {
                     <div
                       key={day}
                       className={`cal-cell cal-day${active ? ' cal-day-active' : ''}${today ? ' cal-day-today' : ''}`}
-                      style={dotColor && !today ? { background: `${dotColor}14` } : undefined}
+                      style={dotColor && !today ? { background: `color-mix(in srgb, ${dotColor} 10%, transparent)` } : undefined}
                       onClick={() => setSelectedDay(day)}
                     >
                       <span className="cal-day-num">{day}</span>
@@ -225,7 +225,7 @@ export default function CalendarPage() {
                       const { icon, color, label } = eventIcon(ev.event_type);
                       return (
                         <div key={ev.id} className="cal-event-card">
-                          <div className="cal-event-icon-wrap" style={{ background: `${color}1a` }}>
+                          <div className="cal-event-icon-wrap" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
                             <span
                               className="material-symbols-outlined"
                               style={{ color, fontVariationSettings: "'FILL' 1" }}
@@ -274,7 +274,7 @@ export default function CalendarPage() {
                       const { icon, color, label } = eventIcon(ev.event_type);
                       return (
                         <div key={ev.id} className="cal-event-card">
-                          <div className="cal-event-icon-wrap" style={{ background: `${color}1a` }}>
+                          <div className="cal-event-icon-wrap" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
                             <span className="material-symbols-outlined" style={{ color, fontVariationSettings: "'FILL' 1" }}>{icon}</span>
                           </div>
                           <div className="cal-event-info">

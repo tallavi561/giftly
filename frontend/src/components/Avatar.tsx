@@ -64,8 +64,8 @@ function Bust({ hair, bracket }: { hair: 'male' | 'female'; bracket: AgeBracket 
     <svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-hidden="true">
       <defs>
         <radialGradient id={`av-bg-${hair}`} cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor={hair === 'male' ? '#8f89f0' : '#f7c2c2'} />
-          <stop offset="100%" stopColor={hair === 'male' ? '#5851DB' : '#c2185b'} />
+          <stop offset="0%" stopColor={hair === 'male' ? '#8cc4ff' : '#ffc9de'} />
+          <stop offset="100%" stopColor={hair === 'male' ? '#2546f0' : '#ff5fa8'} />
         </radialGradient>
         <linearGradient id={`av-skin-${hair}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffd9b3" />
