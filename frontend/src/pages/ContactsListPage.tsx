@@ -9,7 +9,7 @@ import LocationBirthFields from '../components/LocationBirthFields.js';
 import InterestPicker from '../components/InterestPicker.js';
 import GenderSelect from '../components/GenderSelect.js';
 import { useShellConfig } from '../components/AppShellLayout.js';
-import Parcel from '../components/Parcel.js';
+import DirectoryRow from '../components/DirectoryRow.js';
 import Avatar from '../components/Avatar.js';
 import SkeletonCards from '../components/SkeletonCards.js';
 import ContactProfileFields from '../components/ContactProfileFields.js';
@@ -267,21 +267,21 @@ export default function ContactsListPage() {
           לא נמצאו אנשי קשר בשם "{nameFilter}"
         </div>
       ) : (
-        <div className="parcels">
+        <div className="directory">
           {visibleContacts.map(c => {
             const name = (c.user_profile as any)?.display_name ?? c.name;
             const profile = c.user_profile;
             return (
-              <Parcel key={c.id} seed={c.id + c.name} name={name} note={c.relationship} onClick={() => navigate(`/contact/${c.id}`)}>
+              <DirectoryRow key={c.id} name={name} note={c.relationship} onClick={() => navigate(`/contact/${c.id}`)}>
                 <Avatar
                   name={name}
                   gender={profile?.gender ?? c.gender}
                   birthDate={profile?.birth_date ?? c.birth_date}
                   avatarMode={profile?.avatar_mode ?? c.avatar_mode}
                   avatarUrl={profile?.avatar_url ?? c.avatar_url}
-                  size={84}
+                  size={60}
                 />
-              </Parcel>
+              </DirectoryRow>
             );
           })}
         </div>

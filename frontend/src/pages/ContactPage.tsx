@@ -10,7 +10,6 @@ import GenderSelect from '../components/GenderSelect.js';
 import { calcAge, formatLocation, nextEventOccurrence, daysUntil } from '../lib/utils.js';
 import ContactProfileFields from '../components/ContactProfileFields.js';
 import Avatar from '../components/Avatar.js';
-import { wrapFor } from '../lib/wraps.js';
 import AvatarPicker from '../components/AvatarPicker.js';
 import { useAuth } from '../context/AuthContext.js';
 
@@ -171,7 +170,6 @@ export default function ContactPage() {
           <div className="contact-bento">
             {/* Left: profile card */}
             <section className="card profile-card" style={{ alignSelf: 'start' }}>
-                <div className={`profile-paper ${wrapFor(contact.id + contact.name)}`} />
               <div className="profile-card-head">
                 <div className="profile-avatar-wrap">
                   <Avatar name={displayName} gender={gender} birthDate={displayBirthDate} avatarMode={avatarMode} avatarUrl={avatarUrl} size={116} className="profile-avatar-lg" />

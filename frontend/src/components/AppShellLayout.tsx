@@ -8,7 +8,7 @@ import { BRAND_NAME } from '../lib/brand.js';
 
 interface NavItem { path: string; icon: string; label: string; }
 const NAV_ITEMS: NavItem[] = [
-  { path: '/',          icon: 'redeem',        label: 'בית' }, // placeholder icon until Giftly gets an official gift-icon logo
+  { path: '/',          icon: 'home',          label: 'בית' },
   { path: '/contacts',  icon: 'contacts',      label: 'אנשי קשר' },
   { path: '/calendar',  icon: 'calendar_today', label: 'לוח שנה' },
   { path: '/my-gifts',  icon: 'auto_awesome',  label: 'הצעות בשבילי' },
@@ -100,17 +100,17 @@ export default function AppShellLayout({ children }: Props) {
         </main>
       </div>
 
-      {/* Floating dock — the only navigation, on every screen size */}
-      <nav className="dock">
+      {/* One nav: in the header on desktop, a tab bar on phones */}
+      <nav className="nav">
         <span
-          className="dock-blob"
+          className="nav-marker"
           style={{ transform: `translateX(${-100 * Math.max(activeIndex, 0)}%)`, opacity: activeIndex < 0 ? 0 : 1 }}
         />
         {NAV_ITEMS.map((item, i) => (
           <button
             key={item.label}
             type="button"
-            className={`dock-item${i === activeIndex ? ' active' : ''}`}
+            className={`nav-item${i === activeIndex ? ' active' : ''}`}
             aria-current={i === activeIndex ? 'page' : undefined}
             onClick={() => navigate(item.path)}
           >

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { Logger } from '../lib/logger.js';
-import GiftBox from '../components/GiftBox.js';
+import ProductMosaic from '../components/ProductMosaic.js';
 import { BRAND_NAME } from '../lib/brand.js';
 
 const logger = new Logger('LoginPage');
@@ -66,7 +66,7 @@ export default function LoginPage() {
   return (
     <div className="login-root">
       <main className="login-card">
-        <div className="login-art gift-host"><GiftBox /></div>
+        <div className="login-art"><ProductMosaic /></div>
         <div className="login-card-body">
           <div className="login-logo">
             <h1 className="wordmark">{BRAND_NAME}</h1>

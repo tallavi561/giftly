@@ -52,10 +52,8 @@ function Glasses() {
   );
 }
 
-// Cute "gift topper" bust illustration, shared skeleton — hair, head/body
-// scale (younger = bigger head, smaller shoulders), and hair tone/glasses
-// (older brackets) are what vary. Every avatar wears a little bow, like a
-// gift tag come to life.
+// Quiet, faceless portrait. Hair, head/body scale (younger = bigger head,
+// smaller shoulders), hair tone and glasses (older brackets) are what vary.
 function Bust({ hair, bracket }: { hair: 'male' | 'female'; bracket: AgeBracket }) {
   const cfg = BRACKET_CONFIG[bracket];
   const hairColor = HAIR_COLORS[hair][cfg.hairTone];
@@ -63,21 +61,17 @@ function Bust({ hair, bracket }: { hair: 'male' | 'female'; bracket: AgeBracket 
   return (
     <svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-hidden="true">
       <defs>
-        <radialGradient id={`av-bg-${hair}`} cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor={hair === 'male' ? '#8cc4ff' : '#ffc9de'} />
-          <stop offset="100%" stopColor={hair === 'male' ? '#2546f0' : '#ff5fa8'} />
-        </radialGradient>
         <linearGradient id={`av-skin-${hair}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffd9b3" />
           <stop offset="100%" stopColor="#f3bd8e" />
         </linearGradient>
       </defs>
 
-      <circle cx="50" cy="50" r="50" fill={`url(#av-bg-${hair})`} />
+      <circle cx="50" cy="50" r="50" fill={hair === 'male' ? '#cfe0ef' : '#f3d5cf'} />
 
       {/* shoulders / shirt — narrower for younger brackets */}
       <g transform={`translate(50 100) scale(${cfg.bodyScale} 1) translate(-50 -100)`}>
-        <path d="M18 100 C18 78 32 68 50 68 C68 68 82 78 82 100 Z" fill="rgba(255,255,255,0.92)" />
+        <path d="M18 100 C18 78 32 68 50 68 C68 68 82 78 82 100 Z" fill={hair === 'male' ? '#35567a' : '#a8483c'} />
       </g>
 
       {/* head group — scaled up for younger brackets (bigger head-to-body ratio) */}
@@ -95,20 +89,8 @@ function Bust({ hair, bracket }: { hair: 'male' | 'female'; bracket: AgeBracket 
           </>
         )}
 
-        <circle cx="40" cy="46" r="2.6" fill="#e88a6a" opacity="0.5" />
-        <circle cx="60" cy="46" r="2.6" fill="#e88a6a" opacity="0.5" />
-        <circle cx="42" cy="41" r="2.1" fill="#2a2018" />
-        <circle cx="58" cy="41" r="2.1" fill="#2a2018" />
-        <path d="M45 49 Q50 53 55 49" stroke="#2a2018" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-
         {cfg.glasses && <Glasses />}
 
-        {/* gift-bow topper */}
-        <g transform="translate(50 11)">
-          <path d="M0 3 C-9 -6 -17 1 -9 6 C-17 8 -9 15 0 6 Z" fill="#f7c15c" stroke="#b8791a" strokeWidth="1" />
-          <path d="M0 3 C9 -6 17 1 9 6 C17 8 9 15 0 6 Z" fill="#f7c15c" stroke="#b8791a" strokeWidth="1" />
-          <circle cx="0" cy="4" r="3.4" fill="#e8a33d" stroke="#b8791a" strokeWidth="1" />
-        </g>
       </g>
     </svg>
   );

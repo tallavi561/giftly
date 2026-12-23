@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import { useShellConfig } from '../components/AppShellLayout.js';
-import { wrapFor } from '../lib/wraps.js';
-import { confettiFrom } from '../lib/confetti.js';
-import GiftBox from '../components/GiftBox.js';
-import Unwrap from '../components/Unwrap.js';
+import ProductImage from '../components/ProductImage.js';
 
 const logger = new Logger('MyGiftsPage');
 
@@ -51,7 +48,6 @@ function StarRating({ value, big, onChange }: { value: number | null; big?: bool
 }
 
 function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolean; onRate: (id: string, r: number, reason?: FeedbackReason) => void }) {
-  const cardRef = useRef<HTMLDivElement>(null);
   // Bump on every activation so the title/description key changes below force
   // a remount, replaying the reveal animation each time the card is scrolled to
   // (CSS animations only auto-play once, at mount).
@@ -68,7 +64,6 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
     if (r <= 3) { setPendingRating(r); return; }
     setPendingRating(null);
     onRate(s.id, r);
-    if (r === 5 && cardRef.current) confettiFrom(cardRef.current.querySelector('.mg-star-rating') ?? cardRef.current);
   }
 
   function handleReasonPick(reason: FeedbackReason) {
@@ -78,14 +73,8 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
   }
 
   return (
-    <section className="mg-feed-item" ref={cardRef}>
-      {s.image_url ? (
-        <img className="mg-feed-img" src={s.image_url} alt={s.title} />
-      ) : (
-        <div className={`mg-feed-img mg-feed-placeholder ${wrapFor(s.category)}`}>
-          <GiftBox open />
-        </div>
-      )}
+    <section className={`mg-feed-item${isActive ? ' active' : ''}`}>
+      <ProductImage src={s.image_url} alt={s.title} category={s.category} />
       <div className="mg-feed-content">
         {s.rating === null ? (
           <span className="mg-feed-badge">הצעה בשבילך</span>
@@ -134,7 +123,6 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
           )}
         </div>
       </div>
-      <Unwrap active={isActive} wrap={wrapFor(s.id + s.title)} />
     </section>
   );
 }

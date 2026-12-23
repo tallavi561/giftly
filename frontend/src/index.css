@@ -1,70 +1,70 @@
-/* ── Wrapping-paper design system ──
-   Pink ground, tomato red as the lead color, yellow as the sharp accent, wine
-   ink for text. Karantina for anything loud, Rubik for reading. This file holds
-   tokens and everyday components; the showpieces (papers, gift box, hero,
-   parcels, dock, unwrapping) live in styles/celebrate.css. */
+/* ── Design system ──
+   White page, near-black text, one deep green for actions. Color comes from the
+   products: photos, or toned tiles where a photo is missing. Frank Ruhl Libre
+   for headings, Assistant for everything else. This file holds tokens and
+   everyday components; layout and page compositions live in styles/look.css. */
 :root {
-  --bg: #ffc9dd;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-low: #fff6f9;
-  --surface-container: #ffebf2;
-  --surface-high: #ffdce8;
-  --surface-highest: #ffcfe0;
+  --surface-low: #fafaf9;
+  --surface-container: #f4f4f2;
+  --surface-high: #ebebe8;
+  --surface-highest: #e4e4e0;
   --surface-white: #ffffff;
-  --surface-dim: #ffd6e4;
-  --border-card: transparent;
+  --surface-dim: #ebebe8;
+  --border-card: #e4e4e0;
 
-  --on-surface: #3d0a1f;
-  --on-surface-variant: #7b4256;
+  --on-surface: #17191c;
+  --on-surface-variant: #5d6167;
 
-  --primary: #dc2217;
-  --primary-container: #dc2217;
+  --primary: #00654a;
+  --primary-container: #00654a;
   --on-primary: #ffffff;
   --on-primary-container: #ffffff;
-  --primary-fixed: #ffe4df;
-  --primary-fixed-dim: #ffa79d;
-  --surface-tint: #dc2217;
+  --primary-fixed: #e2f0ea;
+  --primary-fixed-dim: #8cc5b0;
+  --surface-tint: #00654a;
 
   --secondary: #8a5a00;
-  --secondary-container: #fff0a3;
+  --secondary-container: #fbf1cf;
   --on-secondary: #ffffff;
-  --on-secondary-container: #5c4000;
+  --on-secondary-container: #5f4700;
 
-  --tertiary: #c8005f;
-  --tertiary-container: #ffe0ee;
-  --tertiary-fixed: #ffd6e8;
+  --tertiary: #c23a1c;
+  --tertiary-container: #fcebe6;
+  --tertiary-fixed: #fcebe6;
   --on-tertiary: #ffffff;
-  --on-tertiary-container: #c8005f;
+  --on-tertiary-container: #b53316;
 
   --error: #dc2626;
   --error-container: #fee2e2;
   --on-error: #ffffff;
   --on-error-container: #991b1b;
 
-  --outline: #96617a;
-  --outline-variant: #ffd3e2;
+  --outline: #747980;
+  --outline-variant: #dededa;
 
-  --royal-purple: #dc2217;
-  --heritage-gold: #b57a00;
-  --soft-rose: #c8005f;
+  --royal-purple: #00654a;
+  --heritage-gold: #8a6500;
+  --soft-rose: #c23a1c;
 
-  --shadow-1: 0px 2px 8px rgba(150,12,60,0.06);
-  --shadow-2: 0px 8px 20px rgba(150,12,60,0.09);
-  --shadow-3: 0px 16px 40px rgba(150,12,60,0.16);
-  --shadow-celebratory: 0px 10px 25px rgba(150,12,60,0.12);
+  --shadow-1: none;
+  --shadow-2: 0 6px 20px rgba(23,25,28,0.08);
+  --shadow-3: 0 20px 60px rgba(23,25,28,0.18);
+  --shadow-celebratory: none;
   /* Big, soft, floaty resting shadow for cards — matches UX-UI/GEMINI's
      .contact-card (0 10px 25px rgba(85,60,130,0.05)) as their DEFAULT
      state, not just on hover, which is what actually reads as "premium". */
-  --shadow-card: 0px 10px 25px rgba(150,12,60,0.06);
+  --shadow-card: none;
 
-  --r-sm: 14px;
-  --r-md: 20px;
-  --r-lg: 28px;
-  --r-xl: 34px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 14px;
   --r-full: 9999px;
 
-  --font: 'Rubik', sans-serif;
-  --display: 'Karantina', 'Rubik', sans-serif;
+  --font: 'Assistant', sans-serif;
+  --display: 'Frank Ruhl Libre', 'Times New Roman', serif;
 }
 
 /* ── Reset ── */
@@ -161,7 +161,7 @@ a { text-decoration: none; color: inherit; }
 }
 .form-field input:focus {
   border-color: var(--primary-container);
-  box-shadow: 0 0 0 3px rgba(150,12,60,0.18);
+  box-shadow: 0 0 0 3px rgba(0,101,74,0.18);
 }
 .form-field input::placeholder { color: var(--outline); }
 
@@ -413,7 +413,7 @@ a { text-decoration: none; color: inherit; }
   transition: border-color 0.25s, box-shadow 0.25s;
 }
 .contact-search-input::placeholder { color: var(--outline); }
-.contact-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(150,12,60,0.12); }
+.contact-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(0,101,74,0.12); }
 .contact-search-icon {
   position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
   color: var(--outline); font-size: 18px; pointer-events: none;
@@ -527,7 +527,7 @@ a { text-decoration: none; color: inherit; }
 .field input:focus, .field textarea:focus, .field select:focus {
   border-color: var(--primary-container);
   background: var(--surface-white);
-  box-shadow: 0 0 0 2px rgba(150,12,60,0.18);
+  box-shadow: 0 0 0 2px rgba(0,101,74,0.18);
 }
 .field input::placeholder, .field textarea::placeholder { color: var(--outline); }
 .field textarea { resize: vertical; min-height: 72px; }
@@ -599,7 +599,7 @@ a { text-decoration: none; color: inherit; }
 .tag-input-container:focus-within {
   border-color: var(--primary-container);
   background: var(--surface-white);
-  box-shadow: 0 0 0 2px rgba(150,12,60,0.18);
+  box-shadow: 0 0 0 2px rgba(0,101,74,0.18);
 }
 .tag-input-chip {
   display: inline-flex; align-items: center; gap: 4px;
@@ -647,10 +647,10 @@ a { text-decoration: none; color: inherit; }
   border: 1.5px solid var(--outline-variant);
   cursor: pointer; transition: border-color 0.15s, background 0.15s;
 }
-.privacy-option:hover { background: rgba(150,12,60,0.08); }
+.privacy-option:hover { background: rgba(0,101,74,0.08); }
 .privacy-option.selected {
   border-color: var(--primary-container);
-  background: rgba(150,12,60,0.10);
+  background: rgba(0,101,74,0.10);
 }
 .privacy-option input[type=radio] { display: none; }
 .privacy-option .radio-dot {
@@ -771,7 +771,7 @@ a { text-decoration: none; color: inherit; }
   position: absolute; bottom: -6px; right: 50%;
   transform: translateX(50%);
   white-space: nowrap; margin: 0;
-  box-shadow: 0 2px 6px rgba(150,12,60,0.3);
+  box-shadow: 0 2px 6px rgba(0,101,74,0.3);
 }
 
 .meta-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
@@ -794,7 +794,7 @@ a { text-decoration: none; color: inherit; }
   border-radius: var(--r-full);
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 0 0 2px rgba(255,255,255,0.10), 0 6px 20px rgba(150,12,60,0.24);
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.10), 0 6px 20px rgba(0,101,74,0.24);
 }
 .avatar-fallback {
   border-radius: var(--r-full);
@@ -835,13 +835,13 @@ a { text-decoration: none; color: inherit; }
 }
 .avatar-picker-option.selected .avatar-picker-circle {
   border: 3px solid var(--royal-purple);
-  box-shadow: 0 0 0 4px rgba(150,12,60,0.18);
+  box-shadow: 0 0 0 4px rgba(0,101,74,0.18);
 }
 .avatar-picker-label { font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
 .avatar-picker-option.selected .avatar-picker-label { color: var(--royal-purple); font-weight: 700; }
 .avatar-picker-desc {
   font-size: 13px; color: var(--royal-purple);
-  background: rgba(150,12,60,0.08);
+  background: rgba(0,101,74,0.08);
   padding: 8px 16px; border-radius: var(--r-md);
   text-align: center; max-width: 320px;
 }
@@ -934,7 +934,7 @@ a { text-decoration: none; color: inherit; }
 }
 .rec-card:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
 .rec-card-header {
-  background: rgba(150,12,60,0.08);
+  background: rgba(0,101,74,0.08);
   padding: 16px 20px;
   border-bottom: 1px solid var(--primary-fixed);
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
@@ -1159,7 +1159,7 @@ a { text-decoration: none; color: inherit; }
 .setup-root::before {
   content: ''; position: fixed; top: -10%; right: -5%;
   width: 400px; height: 400px;
-  background: rgba(150,12,60,0.08);
+  background: rgba(0,101,74,0.08);
   border-radius: 50%; filter: blur(100px);
   pointer-events: none;
 }
@@ -1257,7 +1257,7 @@ select:focus {
   border-radius: 50%;
   transition: background 0.15s;
 }
-.budget-filter-clear:hover { background: rgba(150,12,60,0.12); }
+.budget-filter-clear:hover { background: rgba(0,101,74,0.12); }
 .ai-banner .budget-filter-chip { background: rgba(255,255,255,0.16); color: #fff; }
 .ai-banner .budget-filter-clear { color: #fff; }
 .ai-banner .budget-filter-clear:hover { background: rgba(255,255,255,0.2); }
@@ -1388,7 +1388,7 @@ select:focus {
   position: relative;
   gap: 2px;
 }
-.cal-day:hover { background: rgba(150,12,60,0.10); }
+.cal-day:hover { background: rgba(0,101,74,0.10); }
 .cal-day-num { font-size: 15px; font-weight: 500; }
 .cal-day-today .cal-day-num {
   background: var(--royal-purple);

@@ -3,10 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import type { Contact, Event, MatchedDeal } from '../types/index.js';
-import GiftBox from '../components/GiftBox.js';
+import ProductImage from '../components/ProductImage.js';
+import ProductMosaic from '../components/ProductMosaic.js';
 import Avatar from '../components/Avatar.js';
-import { confettiFrom, prefersReducedMotion } from '../lib/confetti.js';
-import { wrapFor } from '../lib/wraps.js';
 import SkeletonCards from '../components/SkeletonCards.js';
 import { nextEventOccurrence, daysUntil } from '../lib/utils.js';
 
@@ -56,7 +55,6 @@ export default function HomePage() {
   const [unratedSuggestions, setUnratedSuggestions] = useState(0);
   const [deals, setDeals] = useState<MatchedDeal[]>([]);
   const [loading, setLoading] = useState(true);
-  const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -97,22 +95,11 @@ export default function HomePage() {
   }, [contacts, events]);
 
   const [spotlight, ...rest] = upcoming;
-
-  // Pop the lid and throw confetti, then move on to the gift search.
-  function openGift(card: Element) {
-    if (!spotlight || opening) return;
-    const target = `/contact/${spotlight.contact.id}/find-gift?event=${spotlight.eventId}`;
-    if (prefersReducedMotion()) { navigate(target); return; }
-    setOpening(true);
-    confettiFrom(card.querySelector('.gift-box') ?? card, 120);
-    setTimeout(() => navigate(target), 750);
-  }
   const upcomingByContact = useMemo(() => new Map(upcoming.map(u => [u.contact.id, u])), [upcoming]);
 
   return (
     <>
       <section className="home-hero-text">
-        <h1>היי, מוכנים לחגוג?</h1>
         <p>הנה האירועים הקרובים ששווה להתכונן אליהם</p>
       </section>
 
@@ -132,21 +119,19 @@ export default function HomePage() {
             const firstName = name.trim().split(' ')[0];
             return (
               <section
-                className="hero gift-host"
-                onClick={e => openGift(e.currentTarget)}
+                className="hero"
+                onClick={() => navigate(`/contact/${spotlight.contact.id}/find-gift?event=${spotlight.eventId}`)}
               >
-                <div className="hero-paper" />
-                <GiftBox open={opening} className="hero-gift" />
+                <ProductMosaic items={deals.map(m => ({ src: m.deal.image_url, category: m.category_label }))} />
                 <div className="hero-text">
-                  <div className="hero-tag">
-                    <span className="material-symbols-outlined icon-fill">{EVENT_TYPE_ICONS[spotlight.type] ?? 'event'}</span>
-                    {spotlight.type}, {spotlight.occurrence.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}
-                  </div>
-                  <div className="hero-name">{firstName}</div>
-                  <div className="hero-countdown">{formatCountdown(spotlight.days)}</div>
+                  <h1>{spotlight.type} ל{firstName}</h1>
+                  <p className="hero-when">
+                    <strong>{formatCountdown(spotlight.days)}</strong>
+                    {spotlight.occurrence.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  </p>
                 <button type="button" className="home-spotlight-btn">
-                  <span className="material-symbols-outlined">auto_awesome</span>
                   <span>חפש מתנות מותאמות</span>
+                  <span className="material-symbols-outlined">arrow_back</span>
                 </button>
                 </div>
               </section>
@@ -168,10 +153,9 @@ export default function HomePage() {
             <>
               <div className="home-deals-header">
                 <h3>
-                  <span className="material-symbols-outlined icon-fill">local_fire_department</span>
                   מבצעים שווים לאירועים קדימה
                 </h3>
-                <p>קונים עכשיו בזול ושומרים לאירועים עתידיים 💡</p>
+                <p>קונים עכשיו בזול ושומרים לאירועים עתידיים</p>
               </div>
               <div className="home-deals-scroll">
                 {deals.map(m => {
@@ -186,15 +170,9 @@ export default function HomePage() {
                     ? `${upcomingForContact.type} ל${namesText} (${formatDealTiming(upcomingForContact.days)})`
                     : namesText;
                   return (
-                    <a key={m.deal.id} className="home-deal-card gift-host" href={m.deal.source_url} target="_blank" rel="noreferrer">
+                    <a key={m.deal.id} className="home-deal-card" href={m.deal.source_url} target="_blank" rel="noreferrer">
                       {m.deal.discount_pct != null && <span className="home-deal-badge">-{m.deal.discount_pct}%</span>}
-                      {m.deal.image_url ? (
-                        <img className="home-deal-img" src={m.deal.image_url} alt={m.deal.title} />
-                      ) : (
-                        <div className={`home-deal-img home-deal-img-placeholder ${wrapFor(m.category_label)}`}>
-                          <span className="material-symbols-outlined icon-fill">featured_seasonal_and_gifts</span>
-                        </div>
-                      )}
+                      <ProductImage src={m.deal.image_url} alt={m.deal.title} category={m.category_label} />
                       <div className="home-deal-for-event">
                         <span className="material-symbols-outlined">calendar_month</span>
                         {forEventText}

@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
-import Parcel from '../components/Parcel.js';
+import DirectoryRow from '../components/DirectoryRow.js';
+import { toneFor } from '../lib/tones.js';
 import SkeletonCards from '../components/SkeletonCards.js';
 
 const logger = new Logger('GroupsPage');
@@ -100,11 +101,11 @@ export default function GroupsPage() {
           עדיין אין קבוצות. לחץ על "+" כדי ליצור אחת.
         </div>
       ) : (
-        <div className="parcels">
+        <div className="directory">
           {groups.map(g => (
-            <Parcel key={g.id} seed={g.id + g.name} name={g.name} note={g.role === 'owner' ? 'הקמת' : 'חבר'} onClick={() => navigate(`/groups/${g.id}`)}>
-              <span className="material-symbols-outlined icon-fill parcel-icon">groups</span>
-            </Parcel>
+            <DirectoryRow key={g.id} name={g.name} note={g.role === 'owner' ? 'הקמת' : 'חבר'} onClick={() => navigate(`/groups/${g.id}`)}>
+              <span className={`material-symbols-outlined directory-icon ${toneFor(g.id + g.name)}`}>groups</span>
+            </DirectoryRow>
           ))}
         </div>
       )}
