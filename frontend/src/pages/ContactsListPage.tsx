@@ -279,7 +279,7 @@ export default function ContactsListPage() {
                   birthDate={profile?.birth_date ?? c.birth_date}
                   avatarMode={profile?.avatar_mode ?? c.avatar_mode}
                   avatarUrl={profile?.avatar_url ?? c.avatar_url}
-                  size={60}
+                  size={84}
                 />
               </DirectoryRow>
             );

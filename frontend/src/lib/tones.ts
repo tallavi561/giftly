@@ -14,7 +14,7 @@ const CATEGORIES: [RegExp, string, number][] = [
   [/מוזיק/, 'headphones', 1],
   [/טכנולוג|גאדג/, 'devices', 1],
   [/קפה/, 'coffee_maker', 0],
-  [/בישול|מטבח|אוכל/, 'skillet', 5],
+  [/בישול|מטבח|אוכל/, 'skillet', 0],
   [/ספורט/, 'sports_tennis', 3],
   [/טיול|אתגר/, 'hiking', 3],
   [/גינ|צמח/, 'potted_plant', 3],

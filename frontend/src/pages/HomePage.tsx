@@ -122,11 +122,13 @@ export default function HomePage() {
                 className="hero"
                 onClick={() => navigate(`/contact/${spotlight.contact.id}/find-gift?event=${spotlight.eventId}`)}
               >
-                <ProductMosaic items={deals.map(m => ({ src: m.deal.image_url, category: m.category_label }))} />
+                <div className="hero-art">
+                  <ProductMosaic items={deals.map(m => ({ src: m.deal.image_url, category: m.category_label }))} />
+                  <span className="hero-badge">{formatCountdown(spotlight.days)}</span>
+                </div>
                 <div className="hero-text">
                   <h1>{spotlight.type} ל{firstName}</h1>
                   <p className="hero-when">
-                    <strong>{formatCountdown(spotlight.days)}</strong>
                     {spotlight.occurrence.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}
                   </p>
                 <button type="button" className="home-spotlight-btn">

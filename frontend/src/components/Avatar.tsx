@@ -67,11 +67,11 @@ function Bust({ hair, bracket }: { hair: 'male' | 'female'; bracket: AgeBracket 
         </linearGradient>
       </defs>
 
-      <circle cx="50" cy="50" r="50" fill={hair === 'male' ? '#cfe0ef' : '#f3d5cf'} />
+      <circle cx="50" cy="50" r="50" fill={hair === 'male' ? '#a3d6ee' : '#f5b5b0'} />
 
       {/* shoulders / shirt — narrower for younger brackets */}
       <g transform={`translate(50 100) scale(${cfg.bodyScale} 1) translate(-50 -100)`}>
-        <path d="M18 100 C18 78 32 68 50 68 C68 68 82 78 82 100 Z" fill={hair === 'male' ? '#35567a' : '#a8483c'} />
+        <path d="M18 100 C18 78 32 68 50 68 C68 68 82 78 82 100 Z" fill={hair === 'male' ? '#2b6f92' : '#b83c44'} />
       </g>
 
       {/* head group — scaled up for younger brackets (bigger head-to-body ratio) */}
