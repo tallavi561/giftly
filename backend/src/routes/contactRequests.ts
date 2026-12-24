@@ -95,7 +95,9 @@ router.post('/:id/approve', requireAuth, async (req: Request, res: Response) => 
   }
 
   // עדכון סטטוס הבקשה
-  await supabase.from('contact_requests').update({ status: 'approved' }).eq('id', req.params.id).eq('target_user_id', user.id);
+  const { error: se } = await supabase
+    .from('contact_requests').update({ status: 'approved' }).eq('id', req.params.id).eq('target_user_id', user.id);
+  if (se) logger.error('Close approved request failed', { error: se.message });
 
   logger.info('Request approved', { requestId: req.params.id, reciprocate });
   res.json({ ok: true });

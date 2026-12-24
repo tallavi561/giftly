@@ -12,6 +12,7 @@ function client(write: (table: string, change: object) => void, isServer: boolea
   return {
     from: (table: string) => {
       let result: Row[] = rows[table].filter(r => isServer || table !== 'user_profiles' || r.user_id === 'me');
+      let change: object | null = null;
       const one = async () => ({ data: result[0] ?? null, error: result[0] ? null : { message: 'none' } });
       const query: any = {
         select: () => query, order: () => query,
@@ -19,8 +20,11 @@ function client(write: (table: string, change: object) => void, isServer: boolea
         in: (column: string, values: unknown[]) => { result = result.filter(r => values.includes(r[column])); return query; },
         single: one, maybeSingle: one,
         insert: (row: object) => { write(table, row); return query; },
-        update: (change: object) => { write(table, change); return query; },
-        then: (resolve: (r: object) => void) => resolve({ data: result, error: null }),
+        update: (values: object) => { change = values; return query; },
+        then: (resolve: (r: object) => void) => {
+          if (change && result.length > 0) write(table, change);
+          resolve({ data: result, error: null });
+        },
       };
       return query;
     },
@@ -78,7 +82,7 @@ describe('names of other people', () => {
 });
 
 describe('answering a request', () => {
-  const answer = (action: string) => fetch(`${requestsApp.url}/in/${action}`, {
+  const answer = (action: string, id = 'in') => fetch(`${requestsApp.url}/${id}/${action}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
   });
 
@@ -91,6 +95,11 @@ describe('answering a request', () => {
       ['contact_requests', { status: 'approved' }],
     ]);
     expect(userWrite).not.toHaveBeenCalled();
+  });
+
+  it.each(['approve', 'reject'])('cannot %s a request sent to someone else', async action => {
+    await answer(action, 'out');
+    expect(serverWrite).not.toHaveBeenCalled();
   });
 
   it('rejecting is written by the server', async () => {
