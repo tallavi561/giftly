@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { supabase } from '../lib/supabase.js';
 import { sendReminderEmail } from '../services/email.js';
+import { profileDirectory } from '../infrastructure/supabaseProfileDirectory.js';
 import { Logger } from '../lib/logger.js';
 import { loadEffectiveContext } from '../services/contactRecommendationBatch.js';
 import { applyRatingFeedback } from '../services/catalogFeedback.js';
@@ -191,7 +192,7 @@ export async function runSecondChance(): Promise<{ reshown: number; autoRated: n
   for (const rec of toAutoRate ?? []) {
     const { data: contact } = await supabase.from('contacts').select('*').eq('id', rec.contact_id).single();
     if (!contact) continue;
-    const ctx = await loadEffectiveContext(supabase, contact);
+    const ctx = await loadEffectiveContext(profileDirectory, contact);
     await applyRatingFeedback(supabase, {
       giftId: rec.gift_id, categoryTag: rec.category_tag, birthDate: ctx.birthDate, gender: ctx.gender, country: ctx.country,
       rating: 2, feedbackReason: null,

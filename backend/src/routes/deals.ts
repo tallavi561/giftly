@@ -3,6 +3,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { supabase, supabaseForUser } from '../lib/supabase.js';
 import { loadEffectiveContext } from '../services/contactRecommendationBatch.js';
 import { isUrlLive } from '../services/dealFinder.js';
+import { profileDirectory } from '../infrastructure/supabaseProfileDirectory.js';
 import { Logger } from '../lib/logger.js';
 import type { AuthRequest, DealAlert, CatalogTag } from '../types/index.js';
 import { TAG_LABEL_HE } from '../types/index.js';
@@ -49,7 +50,7 @@ router.get('/for-me', requireAuth, async (req: Request, res: Response) => {
   const { token } = req as AuthRequest;
   const db = supabaseForUser(token);
 
-  const { data: contacts, error: ce } = await db.from('contacts').select('*, user_profile:user_profiles(display_name)');
+  const { data: contacts, error: ce } = await db.from('contacts').select('*');
   if (ce) { logger.error('List contacts failed', ce); return void res.status(500).json({ error: ce.message }); }
   if (!contacts?.length) return void res.json([]);
 
@@ -60,7 +61,7 @@ router.get('/for-me', requireAuth, async (req: Request, res: Response) => {
   const now = new Date().toISOString();
 
   for (const contact of contacts) {
-    const ctx = await loadEffectiveContext(db, contact);
+    const ctx = await loadEffectiveContext(profileDirectory, contact);
     if (ctx.cleanInterests.length === 0) continue;
 
     // 'general' is never a selectable interest, so it's added here only to
@@ -90,15 +91,14 @@ router.get('/for-me', requireAuth, async (req: Request, res: Response) => {
       .limit(5);
     if (de) { logger.error('Match deals failed', { contact_id: contact.id, error: de }); continue; }
 
-    const contactName = contact.user_profile?.display_name ?? contact.name;
     for (const deal of (deals ?? []) as DealAlert[]) {
       const matched_tags = deal.tags.filter(t => ctx.cleanInterests.includes(t));
       const existing = byDealId.get(deal.id);
       if (existing) {
-        existing.contacts.push({ contact_id: contact.id, contact_name: contactName });
+        existing.contacts.push({ contact_id: contact.id, contact_name: ctx.name });
         for (const t of matched_tags) existing.matchedTags.add(t);
       } else {
-        byDealId.set(deal.id, { deal, contacts: [{ contact_id: contact.id, contact_name: contactName }], matchedTags: new Set(matched_tags) });
+        byDealId.set(deal.id, { deal, contacts: [{ contact_id: contact.id, contact_name: ctx.name }], matchedTags: new Set(matched_tags) });
       }
     }
   }
