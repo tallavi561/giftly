@@ -89,7 +89,7 @@ export default function SetupPage() {
     <div className="setup-root">
       <div className="setup-card">
         <div className="setup-card-header">
-          <h1>ברוכים הבאים ל-{BRAND_NAME}</h1>
+          <h1>ברוכים הבאים <span style={{ whiteSpace: 'nowrap' }}>ל-{BRAND_NAME}</span></h1>
           <p>בואו נכיר אתכם קצת יותר כדי שנוכל להציע את המתנות המושלמות.</p>
         </div>
 

@@ -1,5 +1,5 @@
 -- =========================================
--- Giftly - Supabase Schema + RLS Policies
+-- Violella - Supabase Schema + RLS Policies
 -- הרץ את זה ב-SQL Editor של Supabase
 -- =========================================
 

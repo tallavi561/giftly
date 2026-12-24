@@ -1,6 +1,6 @@
 // Extracts a product's own og:image (falling back to twitter:image) straight
 // off the same live page a source_url already points to — this is the
-// "hotlink, never host" approach to product images: Giftly never downloads
+// "hotlink, never host" approach to product images: Violella never downloads
 // or stores a copy of a retailer's photo, it just shows the retailer's own
 // image next to a real, verified link back to that exact page. That pairing
 // is what keeps this a link-out/advertisement for the product rather than

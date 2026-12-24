@@ -1,5 +1,5 @@
 #!/bin/bash
-echo "Stopping Giftly..."
+echo "Stopping Violella..."
 
 kill_port() {
   local port=$1
