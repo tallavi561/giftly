@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
-import type { Contact, ContactRequest, Recommendation, UserProfile } from '../types/index.js';
+import type { Contact, ContactRequest, ProfileSearchResult, Recommendation } from '../types/index.js';
 import LocationBirthFields from '../components/LocationBirthFields.js';
 import InterestPicker from '../components/InterestPicker.js';
 import GenderSelect from '../components/GenderSelect.js';
@@ -36,8 +36,8 @@ export default function ContactsListPage() {
   const [nameFilter, setNameFilter] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<UserProfile[]>([]);
-  const [linkedUser, setLinkedUser] = useState<UserProfile | null>(null);
+  const [searchResults, setSearchResults] = useState<ProfileSearchResult[]>([]);
+  const [linkedUser, setLinkedUser] = useState<ProfileSearchResult | null>(null);
   const [searching, setSearching] = useState(false);
   const [privacyPassword, setPrivacyPassword] = useState('');
   const [pendingPrivacy, setPendingPrivacy] = useState<'password' | null>(null);
@@ -96,9 +96,9 @@ export default function ContactsListPage() {
     setSearching(false);
   }
 
-  function selectLinkedUser(u: UserProfile) {
+  function selectLinkedUser(u: ProfileSearchResult) {
     setLinkedUser(u);
-    setForm(f => ({ ...f, name: u.display_name, interests: u.interests ?? [] }));
+    setForm(f => ({ ...f, name: u.display_name, interests: [] }));
     setSearchResults([]);
     setSearchQuery('');
     setPrivacyPassword('');
@@ -320,12 +320,12 @@ export default function ContactsListPage() {
               {!linkedUser ? (
                 <div>
                   <p style={{ fontSize: 13, color: 'var(--on-surface-variant)', marginBottom: 8 }}>
-                    האם הבן אדם רשום ב-Giftly? חפש לפי כינוי או מייל:
+                    האם הבן אדם רשום ב-Giftly? חפש לפי כינוי או כתובת מייל מלאה:
                   </p>
                   <div className="search-bar">
                     <input
                       className="field"
-                      placeholder="כינוי או מייל..."
+                      placeholder="כינוי או מייל מלא..."
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
