@@ -322,7 +322,7 @@ Completed tasks must remain in the document for historical traceability.
 
 When starting this roadmap for the first time:
 
-1. Read CLAUDE_ENGINEERING_STANDARDS.md.
+1. Read ENGINEERING_STANDARDS.md.
 2. Inspect the entire repository.
 3. Identify the technology stack.
 4. Execute Phase 1 only.

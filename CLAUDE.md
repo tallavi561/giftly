@@ -1,4 +1,4 @@
-# Working on Violella (formerly Giftly)
+# Working on Violella (formerly Giftly; the rename is not on `main` yet)
 
 Rules from the project owner for every Claude session in this repo, adopted on 2026-12-24.
 Architecture and code follow [standards/ENGINEERING_STANDARDS.md](standards/ENGINEERING_STANDARDS.md);
@@ -14,14 +14,16 @@ architecture work also follows [standards/ARCHITECTURE_ROADMAP.md](standards/ARC
 
 ## Approvals
 
-- Plan and approval first for large changes: more than 5 files or 200 net lines, a new or changed
-  API contract, a new dependency, a schema or architecture change. Small fixes go ahead without asking.
+- Before any code change: a short plan, then wait for explicit approval (standards section 1.1).
+  No exception for small fixes. Larger changes are split into phases (section 1.3).
 - Each time, separately: releasing to `main` (production), real data, the server, stored secrets,
   paid runs, large product decisions. One approval is not a standing one.
 
 ## Git and versions
 
 - Work on its own branch, open a pull request into `develop`. Never straight to `main`.
+  For an approved task, this file is the authorization section 1.4 asks for to push the branch,
+  open the pull request and merge it into `develop` under the rule below. It never covers `main`.
 - Merge into `develop` only after a review by a separate agent (not the author), its findings are
   fixed, and checks pass on a branch that is up to date with `develop`.
 - `main` is what users run: merging into it is a release and waits for the owner's word.
@@ -37,7 +39,7 @@ architecture work also follows [standards/ARCHITECTURE_ROADMAP.md](standards/ARC
 ## Checking your own work
 
 - `npm run build` in `frontend/` and in `backend/`.
-- Every new behaviour gets tests (there is no test setup yet; setting one up is its own task).
+- Every new or modified business behaviour gets tests (there is no test setup yet; setting one up is its own task).
 - Look at UI changes in a browser, also at phone width.
 
 ## Design
