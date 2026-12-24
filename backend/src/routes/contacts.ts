@@ -3,6 +3,7 @@ import { scryptSync, randomBytes, timingSafeEqual } from 'crypto';
 import { requireAuth } from '../middleware/auth.js';
 import { supabase, supabaseForUser } from '../lib/supabase.js';
 import { sendContactRequestEmail } from '../services/email.js';
+import { buildContactUpdate } from '../services/contactUpdate.js';
 import { Logger } from '../lib/logger.js';
 import type { AuthRequest } from '../types/index.js';
 
@@ -93,7 +94,6 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
           toEmail: targetProfile.email,
           toName: targetProfile.display_name,
           requesterName: myProfile?.display_name ?? 'מישהו',
-          requestId: newReq.id,
         });
       }
 
@@ -123,12 +123,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 // PATCH /api/contacts/:id
 router.patch('/:id', requireAuth, async (req: Request, res: Response) => {
   const { token } = req as AuthRequest;
-  const { name, relationship, linked_user_id, interests, free_text, notes, gender, birth_date, city, country,
-          relationship_status, has_children, religion, avatar_mode, avatar_url } =
-    req.body as Record<string, unknown>;
-  const updateData: Record<string, unknown> = { name, relationship, linked_user_id: linked_user_id ?? null, interests, free_text, notes: notes || null, gender: gender || null, birth_date: birth_date || null, city: city || null, country: country || null, relationship_status: relationship_status || null, has_children: has_children ?? null, religion: religion || null };
-  if (avatar_mode !== undefined) updateData.avatar_mode = avatar_mode;
-  if (avatar_url !== undefined) updateData.avatar_url = avatar_url || null;
+  const updateData = buildContactUpdate(req.body as Record<string, unknown>);
+  if (Object.keys(updateData).length === 0) return void res.status(400).json({ error: 'No fields to update' });
   const db = supabaseForUser(token);
   const { data, error } = await db
     .from('contacts')
