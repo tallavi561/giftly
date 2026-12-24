@@ -4,28 +4,40 @@
 // scoring core in recommendationEngine.ts.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AgeBucket, CatalogGift } from '../types/index.js';
+import type { AgeBucket, CatalogGift, GiftProfile } from '../types/index.js';
+import type { ProfileDirectory } from './profileDirectory.js';
+import { Logger } from '../lib/logger.js';
 import {
   getRankedCandidates, getDemographicCloseness, getCollaborativeNeighbors,
   DEMOGRAPHIC_WEIGHTS, resolveEffectivePreferences, resolveEffectiveDemographics, sanitize, getAgeBucket,
   type ScoredGiftRef,
 } from './recommendationEngine.js';
 
+const logger = new Logger('contact-recommendations');
+
 const PROVEN_TARGET = 6; // spec §6.1 — tier1 + tier2 always fill up to 6
 const DEMOGRAPHIC_POOL_SIZE = 50; // same perf simplification as selfRecommendationBatch.ts
 const DEDUP_WINDOW_DAYS = 30;
+
+// Recommendations still work without the linked profile, from what the contact's
+// owner wrote, so a failed read is logged rather than thrown.
+async function loadLinkedProfile(directory: ProfileDirectory, linkedUserId: string | null): Promise<GiftProfile | null> {
+  if (!linkedUserId) return null;
+  try {
+    return await directory.findGiftProfile(linkedUserId);
+  } catch (err) {
+    logger.error('Load linked profile failed, using the contact details only', err);
+    return null;
+  }
+}
 
 // Resolves everything the scoring core + Gemini prompt need for one contact:
 // effective preferences/demographics per spec §3, plus the fields §3 doesn't
 // cover (name/gender/relationship_status/has_children/religion) using the
 // same "linked profile wins, relationship label never overridden" rule.
 // Shared by the recommendations routes and the second-chance cron job.
-export async function loadEffectiveContext(db: SupabaseClient, contact: any) {
-  const linkedProfile = contact.linked_user_id
-    ? (await db.from('user_profiles')
-        .select('display_name, interests, negative_prefs, bio, birth_date, country, gender, relationship_status, has_children, religion')
-        .eq('user_id', contact.linked_user_id).single()).data
-    : null;
+export async function loadEffectiveContext(directory: ProfileDirectory, contact: any) {
+  const linkedProfile = await loadLinkedProfile(directory, contact.linked_user_id);
 
   const { effectivePositive, effectiveNegative } = resolveEffectivePreferences(linkedProfile, contact);
   const { birthDate, country } = resolveEffectiveDemographics(linkedProfile, contact);

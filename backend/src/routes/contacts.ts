@@ -4,6 +4,8 @@ import { requireAuth } from '../middleware/auth.js';
 import { supabase, supabaseForUser } from '../lib/supabase.js';
 import { sendContactRequestEmail } from '../services/email.js';
 import { buildContactUpdate } from '../services/contactUpdate.js';
+import { attachLinkedProfiles } from '../services/profileDirectory.js';
+import { profileDirectory } from '../infrastructure/supabaseProfileDirectory.js';
 import { Logger } from '../lib/logger.js';
 import type { AuthRequest } from '../types/index.js';
 
@@ -31,10 +33,15 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
   const db = supabaseForUser(token);
   const { data, error } = await db
     .from('contacts')
-    .select('*, user_profile:user_profiles(user_id, display_name, nickname, interests, bio, gender, birth_date, city, country, privacy_level, avatar_mode, avatar_url)')
+    .select('*')
     .order('name');
   if (error) { logger.error('List contacts failed', error); return void res.status(500).json({ error: error.message }); }
-  res.json(data);
+  try {
+    res.json(await attachLinkedProfiles(profileDirectory, data));
+  } catch (err) {
+    logger.error('Load linked profiles failed', err);
+    res.status(500).json({ error: (err as Error).message });
+  }
 });
 
 // GET /api/contacts/:id
@@ -43,16 +50,22 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
   const db = supabaseForUser(token);
   const { data, error } = await db
     .from('contacts')
-    .select('*, user_profile:user_profiles(user_id, display_name, nickname, interests, bio, gender, birth_date, city, country, privacy_level, avatar_mode, avatar_url)')
+    .select('*')
     .eq('id', req.params.id)
     .single();
   if (error) return void res.status(404).json({ error: 'Contact not found' });
-  res.json(data);
+  try {
+    const [contact] = await attachLinkedProfiles(profileDirectory, [data]);
+    res.json(contact);
+  } catch (err) {
+    logger.error('Load linked profile failed', err);
+    res.status(500).json({ error: (err as Error).message });
+  }
 });
 
 // POST /api/contacts
 router.post('/', requireAuth, async (req: Request, res: Response) => {
-  const { user, token } = req as AuthRequest;
+  const { user } = req as AuthRequest;
   const { name, relationship, linked_user_id, interests, free_text, notes, gender, birth_date, city, country,
           relationship_status, has_children, religion, privacy_password, avatar_mode, avatar_url } =
     req.body as Record<string, unknown>;
@@ -110,8 +123,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
   }
 
   logger.info('Create contact', { userId: user.id, name });
-  const db = supabaseForUser(token);
-  const { data, error } = await db
+  // Written with the server's own client: a link exists only once the privacy check above has passed.
+  const { data, error } = await supabase
     .from('contacts')
     .insert({ owner_id: user.id, name, relationship, linked_user_id: linked_user_id ?? null, interests, free_text, notes: notes || null, gender: gender || null, birth_date: birth_date || null, city: city || null, country: country || null, relationship_status: relationship_status || null, has_children: has_children ?? null, religion: religion || null, avatar_mode: (avatar_mode as string) || 'illustrated', avatar_url: avatar_url || null })
     .select()
