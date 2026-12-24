@@ -39,7 +39,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
     res.json(await attachLinkedProfiles(profileDirectory, data));
   } catch (err) {
-    logger.error('Load linked profiles failed', err);
+    logger.error('Load linked profiles failed', { error: (err as Error).message });
     res.status(500).json({ error: (err as Error).message });
   }
 });
@@ -58,7 +58,7 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
     const [contact] = await attachLinkedProfiles(profileDirectory, [data]);
     res.json(contact);
   } catch (err) {
-    logger.error('Load linked profile failed', err);
+    logger.error('Load linked profile failed', { error: (err as Error).message });
     res.status(500).json({ error: (err as Error).message });
   }
 });

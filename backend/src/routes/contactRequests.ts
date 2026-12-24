@@ -24,7 +24,7 @@ router.get('/incoming', requireAuth, async (req: Request, res: Response) => {
     const names = await profileDirectory.findNames(reqs.map(r => r.requester_id));
     res.json(reqs.map(r => ({ ...r, requester: names.get(r.requester_id) ?? null })));
   } catch (err) {
-    logger.error('Load requester names failed', err);
+    logger.error('Load requester names failed', { error: (err as Error).message });
     res.status(500).json({ error: (err as Error).message });
   }
 });
@@ -44,7 +44,7 @@ router.get('/outgoing', requireAuth, async (req: Request, res: Response) => {
     const names = await profileDirectory.findNames(data.map(r => r.target_user_id));
     res.json(data.map(r => ({ ...r, target_profile: names.get(r.target_user_id) ?? null })));
   } catch (err) {
-    logger.error('Load target names failed', err);
+    logger.error('Load target names failed', { error: (err as Error).message });
     res.status(500).json({ error: (err as Error).message });
   }
 });
@@ -95,7 +95,7 @@ router.post('/:id/approve', requireAuth, async (req: Request, res: Response) => 
   }
 
   // עדכון סטטוס הבקשה
-  await db.from('contact_requests').update({ status: 'approved' }).eq('id', req.params.id);
+  await supabase.from('contact_requests').update({ status: 'approved' }).eq('id', req.params.id).eq('target_user_id', user.id);
 
   logger.info('Request approved', { requestId: req.params.id, reciprocate });
   res.json({ ok: true });
@@ -103,9 +103,8 @@ router.post('/:id/approve', requireAuth, async (req: Request, res: Response) => 
 
 // POST /api/contact-requests/:id/reject
 router.post('/:id/reject', requireAuth, async (req: Request, res: Response) => {
-  const { user, token } = req as AuthRequest;
-  const db = supabaseForUser(token);
-  const { error } = await db
+  const { user } = req as AuthRequest;
+  const { error } = await supabase
     .from('contact_requests')
     .update({ status: 'rejected' })
     .eq('id', req.params.id)

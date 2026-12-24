@@ -10,7 +10,7 @@ const { loadEffectiveContext } = await import('../src/services/contactRecommenda
 function fakeDb(rows: object[], error: { message: string } | null = null) {
   const calls: [string, ...unknown[]][] = [];
   const query: any = { then: (resolve: (r: object) => void) => resolve({ data: error ? null : rows, error }) };
-  for (const name of ['select', 'in', 'ilike', 'eq', 'order', 'limit']) {
+  for (const name of ['select', 'in', 'ilike', 'eq', 'order', 'limit', 'maybeSingle']) {
     query[name] = (...args: unknown[]) => { calls.push([name, ...args]); return query; };
   }
   const argsOf = (name: string) => calls.filter(c => c[0] === name).map(c => c.slice(1));
@@ -59,6 +59,22 @@ describe('profile search', () => {
 });
 
 describe('reading profiles by id', () => {
+  it('requests exactly the fields shown for a linked contact', async () => {
+    const { directory, argsOf } = fakeDb([]);
+    await directory.findLinkedProfiles(['u1']);
+    expect(argsOf('select')).toEqual([[
+      'user_id, display_name, nickname, interests, bio, gender, birth_date, city, country, privacy_level, avatar_mode, avatar_url',
+    ]]);
+  });
+
+  it('requests exactly the fields used for recommendations', async () => {
+    const { directory, argsOf } = fakeDb([{}]);
+    await directory.findGiftProfile('u1');
+    expect(argsOf('select')).toEqual([[
+      'display_name, interests, negative_prefs, bio, birth_date, country, gender, relationship_status, has_children, religion',
+    ]]);
+  });
+
   it('splits a long list of ids into several requests', async () => {
     const { directory, argsOf } = fakeDb([]);
     await directory.findNames(Array.from({ length: 150 }, (_, i) => `u${i}`));

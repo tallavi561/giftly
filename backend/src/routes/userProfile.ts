@@ -111,7 +111,7 @@ router.get('/search', requireAuth, async (req: Request, res: Response) => {
   try {
     res.json(await profileDirectory.search(q));
   } catch (err) {
-    logger.error('Profile search failed', err);
+    logger.error('Profile search failed', { error: (err as Error).message });
     res.status(500).json({ error: (err as Error).message });
   }
 });

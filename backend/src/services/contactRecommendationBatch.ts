@@ -26,7 +26,7 @@ async function loadLinkedProfile(directory: ProfileDirectory, linkedUserId: stri
   try {
     return await directory.findGiftProfile(linkedUserId);
   } catch (err) {
-    logger.error('Load linked profile failed, using the contact details only', err);
+    logger.error('Load linked profile failed, using the contact details only', { error: (err as Error).message });
     return null;
   }
 }
