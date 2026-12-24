@@ -1,7 +1,8 @@
 import { Router, type Request, type Response } from 'express';
 import { requireAuth } from '../middleware/auth.js';
-import { supabaseForUser } from '../lib/supabase.js';
+import { supabase, supabaseForUser } from '../lib/supabase.js';
 import { hashPassword } from './contacts.js';
+import { profileDirectory } from '../infrastructure/supabaseProfileDirectory.js';
 import { Logger } from '../lib/logger.js';
 import type { AuthRequest } from '../types/index.js';
 
@@ -23,7 +24,7 @@ router.get('/me', requireAuth, async (req: Request, res: Response) => {
 
 // POST /api/user-profile — יצירת פרופיל
 router.post('/', requireAuth, async (req: Request, res: Response) => {
-  const { user, token } = req as AuthRequest;
+  const { user } = req as AuthRequest;
   const { display_name, nickname, interests, bio, gender, birth_date, city, country, privacy_level, privacy_password,
           avatar_mode, avatar_url } =
     req.body as Record<string, unknown>;
@@ -40,8 +41,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
   }
 
   logger.info('Create user profile', { userId: user.id, nickname, privacy_level: level });
-  const db = supabaseForUser(token);
-  const { data, error } = await db
+  // Written with the server's own client: the email comes from the verified account.
+  const { data, error } = await supabase
     .from('user_profiles')
     .insert({
       user_id: user.id, email: user.email, display_name, nickname,
@@ -102,20 +103,17 @@ router.patch('/', requireAuth, async (req: Request, res: Response) => {
   res.json(data);
 });
 
-// GET /api/user-profile/search?q=...
+// GET /api/user-profile/search?q=... — part of a nickname, or a complete email address
 router.get('/search', requireAuth, async (req: Request, res: Response) => {
-  const { token } = req as AuthRequest;
-  const q = (req.query.q as string)?.trim();
-  if (!q || q.length < 2) return void res.status(400).json({ error: 'שאילתה קצרה מדי' });
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  if (q.length < 2) return void res.status(400).json({ error: 'שאילתה קצרה מדי' });
 
-  const db = supabaseForUser(token);
-  const { data, error } = await db
-    .from('user_profiles')
-    .select('user_id, display_name, nickname, email, interests, bio, privacy_level')
-    .or(`nickname.ilike.%${q}%,email.ilike.%${q}%`)
-    .limit(10);
-  if (error) return void res.status(500).json({ error: error.message });
-  res.json(data);
+  try {
+    res.json(await profileDirectory.search(q));
+  } catch (err) {
+    logger.error('Profile search failed', { error: (err as Error).message });
+    res.status(500).json({ error: (err as Error).message });
+  }
 });
 
 export default router;

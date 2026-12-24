@@ -30,6 +30,41 @@ export type RecommendationSource = 'gemini' | 'compute';
 
 export type AgeBucket = '18-24' | '25-34' | '35-44' | '45-54' | '55-64' | '65+';
 
+// Views of another person's user_profiles row, one per use (see profileDirectory.ts)
+export interface ProfileName {
+  user_id: string;
+  display_name: string;
+  nickname: string;
+}
+
+export interface ProfileSearchResult extends ProfileName {
+  privacy_level: 'public' | 'approval' | 'password';
+}
+
+export interface LinkedProfile extends ProfileSearchResult {
+  interests: string[] | null;
+  bio: string | null;
+  gender: string | null;
+  birth_date: string | null;
+  city: string | null;
+  country: string | null;
+  avatar_mode: string;
+  avatar_url: string | null;
+}
+
+export interface GiftProfile {
+  display_name: string;
+  interests: string[] | null;
+  negative_prefs: string[] | null;
+  bio: string | null;
+  birth_date: string | null;
+  country: string | null;
+  gender: string | null;
+  relationship_status: string | null;
+  has_children: boolean | null;
+  religion: string | null;
+}
+
 // Profile shape passed to Gemini (merged from contact + optional linked user_profile)
 export interface Profile {
   name: string;
