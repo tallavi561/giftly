@@ -13,7 +13,7 @@ const CATEGORIES: [RegExp, string, number][] = [
   [/ספר|קריאה/, 'menu_book', 2],
   [/מוזיק/, 'headphones', 1],
   [/טכנולוג|גאדג/, 'devices', 1],
-  [/קפה/, 'coffee_maker', 0],
+  [/קפה/, 'local_cafe', 0],
   [/בישול|מטבח|אוכל/, 'skillet', 0],
   [/ספורט/, 'sports_tennis', 3],
   [/טיול|אתגר/, 'hiking', 3],
