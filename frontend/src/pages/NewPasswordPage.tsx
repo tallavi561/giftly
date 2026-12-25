@@ -11,10 +11,12 @@ import PasswordField from '../components/PasswordField.js';
 export default function NewPasswordPage() {
   const { loading, recovery, recoveryOffline } = useAuth();
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   if (loading) return <div className="loading">טוען...</div>;
   if (saved) return <PasswordSaved />;
-  if (recovery) return <ChoosePassword onSaved={() => setSaved(true)} />;
+  // A sign-out in another tab ends the recovery, but the answer still on its way decides what to show.
+  if (recovery || saving) return <ChoosePassword saving={saving} setSaving={setSaving} onSaved={() => setSaved(true)} />;
   return recoveryOffline ? <Offline /> : <LinkExpired />;
 }
 
@@ -31,12 +33,17 @@ function Screen({ title, intro, children }: { title: string; intro: string; chil
   );
 }
 
-function ChoosePassword({ onSaved }: { onSaved: () => void }) {
+interface ChoosePasswordProps {
+  saving: boolean;
+  setSaving: (saving: boolean) => void;
+  onSaved: () => void;
+}
+
+function ChoosePassword({ saving, setSaving, onSaved }: ChoosePasswordProps) {
   const { updatePassword } = useAuth();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

@@ -5,14 +5,16 @@ type Listener = (event: string) => void;
 
 function fakeAuth({ userId = 'dana' as string | null, sessionError = null as object | null, onUpdate = (_emit: Listener): object | null => null } = {}) {
   let listener: Listener = () => {};
+  let current = userId;
   return {
-    getSession: vi.fn(async () => ({ data: { session: userId ? { user: { id: userId } } : null }, error: sessionError })),
+    switchTo: (id: string | null) => { current = id; },
+    getSession: vi.fn(async () => ({ data: { session: current ? { user: { id: current } } : null }, error: sessionError })),
     updateUser: vi.fn(async () => ({ error: onUpdate(event => listener(event)) })),
     onAuthStateChange: (callback: Listener) => {
       listener = callback;
       return { data: { subscription: { unsubscribe: () => { listener = () => {}; } } } };
     },
-    signOut: vi.fn(async () => ({ error: null })),
+    signOut: vi.fn(async (): Promise<{ error: object | null }> => ({ error: null })),
   };
 }
 
@@ -53,5 +55,19 @@ describe('saveNewPassword', () => {
     const auth = fakeAuth({ onUpdate: emit => { emit('SIGNED_OUT'); return null; } });
     expect(await save(auth)).toBeNull();
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it.each([{ code: 'weak_password' }, { name: 'AuthSessionMissingError' }])(
+    'does not sign out someone else who signed in while saving failed with %j', async error => {
+      const auth = fakeAuth({ onUpdate: emit => { emit('SIGNED_OUT'); auth.switchTo('noa'); return error; } });
+      await save(auth);
+      expect(auth.signOut).not.toHaveBeenCalled();
+    });
+
+  it('tries once more when ending the session fails', async () => {
+    const auth = fakeAuth({ onUpdate: () => ({ name: 'AuthSessionMissingError' }) });
+    auth.signOut.mockResolvedValue({ error: { message: 'down' } });
+    await save(auth);
+    expect(auth.signOut).toHaveBeenCalledTimes(2);
   });
 });
