@@ -33,6 +33,9 @@ architecture work also follows [standards/ARCHITECTURE_ROADMAP.md](standards/ARC
 - Every change gets a version: update `frontend/package.json` and `backend/package.json` (and lock
   files), add a `CHANGELOG.md` entry, tag `vX.Y.Z`. Patch: fixes and improvements. Minor: a
   substantial new capability. Major: a breaking API change. The commit subject starts with the version.
+- Exception: a change that touches only `plans/` (board, summaries, decisions, owner items) needs no
+  version, changelog entry, tag or separate review. It still goes through a pull request, and the main
+  session first checks that it holds no secrets, personal data or hints at open weaknesses.
 - After a branch is merged, delete it (local, remote, worktree). Never delete an unmerged branch,
   one another session uses, `develop`, `main` or a tag.
 - This repository is public: no secrets, personal data or server details in git.
@@ -70,7 +73,7 @@ Two sister hierarchies, cloud and computer. Neither is part of the other.
 - One session is its own manager. With more than one, one collects the requests and the others carry
   them out. No further levels and no level words.
 - They do not report to the cloud main session, but they do not merge: they open a pull request, and
-  the main session merges it into `develop` after the separate review.
+  the main session merges it into `develop` under the Git rules above.
 - A computer session that cannot go on in the cloud pushes, writes in git what is done and what is
   left, and a new session continues from there.
 
