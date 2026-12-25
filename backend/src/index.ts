@@ -46,7 +46,7 @@ app.use('/api/deals', dealsRouter);
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.listen(PORT, () => {
-  logger.info(`Giftly backend running on port ${PORT}`);
+  logger.info(`Violella backend running on port ${PORT}`);
 
   const cronExpr = process.env.REMINDER_CRON ?? '0 7 * * *';
   cron.schedule(cronExpr, () => {

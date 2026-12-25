@@ -87,7 +87,7 @@ export default function GroupDetailPage() {
       </div>
 
       <div className="page-heading" style={{ marginBottom: 0 }}>
-        <h1 style={{ fontSize: 28 }}>{group.name}</h1>
+        <h1>{group.name}</h1>
         <p>{visibleMembers.length} חברים</p>
       </div>
 

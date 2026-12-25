@@ -169,10 +169,10 @@ export default function ContactPage() {
           {/* Bento grid */}
           <div className="contact-bento">
             {/* Left: profile card */}
-            <section className="card" style={{ alignSelf: 'start' }}>
+            <section className="card profile-card" style={{ alignSelf: 'start' }}>
               <div className="profile-card-head">
                 <div className="profile-avatar-wrap">
-                  <Avatar name={displayName} gender={gender} birthDate={displayBirthDate} avatarMode={avatarMode} avatarUrl={avatarUrl} size={88} className="profile-avatar-lg" />
+                  <Avatar name={displayName} gender={gender} birthDate={displayBirthDate} avatarMode={avatarMode} avatarUrl={avatarUrl} size={116} className="profile-avatar-lg" />
                   {contact.relationship && <span className="profile-rel-chip">{contact.relationship}</span>}
                   {!linkedProfile && (
                     <button

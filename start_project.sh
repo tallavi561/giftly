@@ -1,5 +1,5 @@
 #!/bin/bash
-echo "Starting Giftly..."
+echo "Starting Violella..."
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 

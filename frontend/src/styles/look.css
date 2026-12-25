@@ -1,0 +1,108 @@
+/* Layout and page compositions. The motif is two overlapping discs, soft red and
+   light blue: behind the hero, on cards. Products sit in
+   arches and circles that change shape on hover. Overlaps are plain
+   translucent color (no blend modes), so they can move without cost. */
+
+.tone-0 { --t1: #fbdad7; --t2: #a92c35; }
+.tone-1 { --t1: #c9e7f6; --t2: #17607f; }
+.tone-2 { --t1: #f5b5b0; --t2: #7d1b24; }
+.tone-3 { --t1: #a3d6ee; --t2: #0f4a66; }
+.tone-4 { --t1: #e4dcec; --t2: #5b4274; }
+.tone-5 { --t1: #e6f4fb; --t2: #17607f; }
+
+/* ── Products ── */
+.product-image { position: relative; overflow: hidden; background: var(--t1, #eef6fa); color: var(--t2); display: grid; place-items: center; min-height: 0; min-width: 0; }
+.product-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.product-image .material-symbols-outlined { font-size: 84px; font-variation-settings: 'FILL' 0, 'wght' 250, 'GRAD' 0, 'opsz' 48; }
+.product-image > * { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+:is(.home-deal-card, .hero):hover .product-image > * { transform: scale(1.06); }
+
+/* A tall arch, a circle and a leaf */
+.mosaic { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 18px; height: 100%; }
+.mosaic > * { animation: settle 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; transition: border-radius 0.7s cubic-bezier(0.3, 0.8, 0.2, 1); }
+.mosaic > :nth-child(1) { grid-row: span 2; border-radius: 400px 400px 28px 28px; }
+.mosaic > :nth-child(1) .material-symbols-outlined { font-size: 150px; }
+.mosaic > :nth-child(2) { border-radius: 400px; animation-delay: 0.1s; }
+.mosaic > :nth-child(3) { border-radius: 28px 160px 28px 160px; animation-delay: 0.2s; }
+:is(.hero, .login-card):hover .mosaic > :nth-child(1) { border-radius: 28px 400px 28px 400px; }
+:is(.hero, .login-card):hover .mosaic > :nth-child(2) { border-radius: 28px 28px 200px 200px; }
+:is(.hero, .login-card):hover .mosaic > :nth-child(3) { border-radius: 400px; }
+@keyframes settle { from { transform: translateY(40px) scale(0.94); } }
+@keyframes drift-a { 50% { transform: translate(-46px, 26px); } }
+@keyframes drift-b { 50% { transform: translate(40px, -34px); } }
+
+/* ── Type ── */
+.brand-logo { display: block; max-width: 100%; width: 136px; height: auto; }
+.brand-home { display: grid; align-items: center; min-width: 0; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; }
+.page-heading h1, .cal-header h1, .profile-page-heading h1, .setup-card-header h1, .hero h1, .profile-display-name, .mg-feed-title {
+  font-family: var(--display); font-weight: 400; line-height: 1.1; color: var(--on-surface);
+}
+.page-heading h1, .cal-header h1, .profile-page-heading h1, .setup-card-header h1 { font-size: clamp(34px, 4.4vw, 50px); }
+.page-heading p, .profile-page-heading p { font-size: 17px; margin-top: 6px; }
+.home-deals-header h3, .home-section-title h3, .modal-box h3, .cal-section-title h2, .section-actions h2,
+.ai-section-header h2, .panel-header h2, .mg-empty h2, .mg-feed-end h2, .setup-section-title, .approve-card h1 {
+  font-family: var(--display) !important; font-weight: 400 !important; font-size: 27px !important; line-height: 1.2; color: inherit;
+}
+:is(.modal-box h3, .cal-section-title, .section-actions h2, .panel-header h2) > .material-symbols-outlined { display: none; }
+
+/* ── Shell ── */
+.top-bar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--border-card); }
+.top-bar-inner { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 72px; }
+.top-bar-brand { display: contents; }
+.top-bar-brand .brand-home { order: 3; }
+.top-bar-avatar-btn { order: 1; margin-left: auto; }
+.top-bar-inner { justify-content: flex-start; gap: 6px; }
+.top-bar-avatar { box-shadow: none !important; }
+.top-bar-actions { order: 2; gap: 2px; display: flex; margin-left: 0; }
+.top-bar-avatar-btn { margin: 0 8px 0 0; min-width: 44px; min-height: 44px; }
+.top-bar-brand .brand-home { margin-right: 0; margin-left: 0; margin-inline-end: auto; }
+.icon-btn { border-radius: 50%; width: 44px; height: 44px; background: transparent; box-shadow: none; }
+.icon-btn:hover { background: var(--surface-container); box-shadow: none; }
+.icon-btn .material-symbols-outlined { font-size: 23px; font-variation-settings: 'FILL' 0, 'wght' 300; }
+.app-body { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; }
+.main-content { padding: 40px 24px 96px; min-width: 0; }
+.main-content.full-bleed { padding: 32px 24px; }
+
+.page-enter > * { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.page-enter > :nth-child(2) { animation-delay: 0.05s; } .page-enter > :nth-child(n+3) { animation-delay: 0.1s; }
+.page-enter > :is(.modal-overlay, .panel-overlay, .panel, .btn-fab) { animation: none; }
+@keyframes rise { from { transform: translateY(14px); } }
+
+.nav { position: fixed; z-index: 51; top: 0; left: 50%; transform: translateX(-50%); height: 72px; width: 460px; display: flex; }
+/* Keeps the centred menu clear of the header buttons in narrow windows */
+@media (min-width: 861px) and (max-width: 920px) { .nav { width: 400px; } }
+.nav-item { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; white-space: nowrap; color: var(--on-surface-variant); transition: color 0.2s; }
+.nav-item:hover, .nav-item.active { color: var(--on-surface); }
+.nav-item.active { font-weight: 600; }
+.nav-item .material-symbols-outlined { display: none; }
+.nav-marker { position: absolute; right: 0; bottom: 0; width: 25%; height: 2px; transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.2, 1), opacity 0.2s; }
+.nav-marker::before { content: ''; position: absolute; inset: -2px 22px 0; border-radius: 4px 4px 0 0; background: var(--primary); }
+@media (max-width: 860px) {
+  .top-bar-inner { height: 64px; padding: 0 16px; }
+  .main-content { padding: 24px 16px 110px; }
+  .top-bar .brand-logo { width: 124px; } .top-bar-inner { gap: 0; }
+  .main-content.full-bleed { padding: 0 0 70px; }
+  .nav { top: auto; bottom: 0; left: 0; transform: none; width: 100%; height: 70px; background: #fff; border-top: 1px solid var(--border-card); }
+  .nav-marker { top: -1px; bottom: auto; }
+  .nav-item { flex-direction: column; gap: 3px; font-size: 13px; }
+  .nav-item .material-symbols-outlined { display: block; font-size: 24px; font-variation-settings: 'FILL' 0, 'wght' 300; }
+  .nav-item.active .material-symbols-outlined { color: var(--primary); font-variation-settings: 'FILL' 1, 'wght' 300; }
+}
+
+/* ── Buttons & fields ── */
+.btn-filled, .btn-surface, .btn-tonal, .btn-ghost, .btn-danger, .login-submit-btn { border-radius: 999px; font-size: 16px; font-weight: 600; box-shadow: none; }
+.btn-filled, .btn-surface, .btn-tonal { padding: 12px 22px; }
+.btn-filled:hover, .login-submit-btn:hover, .home-spotlight-btn:hover { filter: none; background: #653cab; }
+.btn-surface { background: #fff; } .btn-surface:hover { background: var(--surface-container); }
+.btn-tonal { background: var(--primary-fixed); color: var(--primary); }
+.field label, .field-label { font-size: 14px; color: var(--on-surface); }
+:is(.field, .field-label, .search-bar) :is(input, textarea, select), .field:is(input), .tag-input-container, .form-field input { background: #fff; border: 1.5px solid #b9d6e4; border-radius: 16px; font-size: 16px; }
+.gender-pill, .cpf-toggle-btn { background: #fff; border: 1.5px solid #b9d6e4; border-radius: 999px; font-size: 15px; color: var(--on-surface); }
+.gender-pill.selected, .cpf-toggle-btn.active { background: var(--on-surface); border-color: var(--on-surface); color: #fff; }
+.btn-fab {
+  position: fixed; bottom: 32px; left: max(24px, calc(50% - 566px)); z-index: 40; width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--primary); color: #fff; box-shadow: 0 6px 18px rgba(23,25,28,0.22); transition: background 0.2s;
+}
+.btn-fab:hover { background: #653cab; }
+.btn-fab .material-symbols-outlined { font-size: 28px; }
+@media (max-width: 860px) { .btn-fab { bottom: 88px; left: 16px; } }

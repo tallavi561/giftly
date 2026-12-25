@@ -2,6 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
+import DirectoryRow from '../components/DirectoryRow.js';
+import { toneFor } from '../lib/tones.js';
+import SkeletonCards from '../components/SkeletonCards.js';
 
 const logger = new Logger('GroupsPage');
 
@@ -57,7 +60,7 @@ export default function GroupsPage() {
   return (
     <>
       <div className="page-heading" style={{ marginBottom: 0 }}>
-        <h1 style={{ fontSize: 28 }}>קבוצות</h1>
+        <h1>קבוצות</h1>
         <p>ארגון אנשי קשר לקבוצות, לשיתוף אירועים בעתיד</p>
       </div>
 
@@ -91,24 +94,18 @@ export default function GroupsPage() {
       </button>
 
       {loading ? (
-        <p style={{ color: 'var(--on-surface-variant)', marginTop: 32 }}>טוען...</p>
+        <SkeletonCards count={2} />
       ) : groups.length === 0 && pending.length === 0 ? (
         <div className="empty-state">
           <span className="material-symbols-outlined">groups</span>
           עדיין אין קבוצות. לחץ על "+" כדי ליצור אחת.
         </div>
       ) : (
-        <div className="contacts-list" style={{ marginTop: 20 }}>
+        <div className="directory">
           {groups.map(g => (
-            <div key={g.id} className="contact-list-item" onClick={() => navigate(`/groups/${g.id}`)}>
-              <div className="contact-list-main">
-                <div className="contact-list-avatar" style={{ background: 'var(--primary-fixed)', color: 'var(--primary)' }}>
-                  <span className="material-symbols-outlined">groups</span>
-                </div>
-                <h3 className="contact-list-name">{g.name}</h3>
-              </div>
-              <span className="contact-list-badge">{g.role === 'owner' ? 'הקמת' : 'חבר'}</span>
-            </div>
+            <DirectoryRow key={g.id} name={g.name} note={g.role === 'owner' ? 'הקמת' : 'חבר'} onClick={() => navigate(`/groups/${g.id}`)}>
+              <span aria-hidden="true" className={`material-symbols-outlined directory-icon ${toneFor(g.id + g.name)}`}>groups</span>
+            </DirectoryRow>
           ))}
         </div>
       )}

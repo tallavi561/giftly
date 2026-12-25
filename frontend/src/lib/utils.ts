@@ -58,17 +58,3 @@ export function daysUntil(date: Date, from: Date = new Date()): number {
   const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   return Math.round((target.getTime() - today.getTime()) / 86400000);
 }
-
-const CATEGORY_GRADIENTS = [
-  'linear-gradient(160deg, #5851DB, #8b5cf6)',
-  'linear-gradient(160deg, #D4AF37, #a67c1e)',
-  'linear-gradient(160deg, #684444, #835b5c)',
-  'linear-gradient(160deg, #735c00, #a68a1f)',
-];
-
-/** A stable, category-derived gradient — used as a placeholder wherever a product photo isn't available yet. */
-export function gradientForCategory(category: string | null | undefined): string {
-  if (!category) return CATEGORY_GRADIENTS[0];
-  const idx = Math.abs(category.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % CATEGORY_GRADIENTS.length;
-  return CATEGORY_GRADIENTS[idx];
-}

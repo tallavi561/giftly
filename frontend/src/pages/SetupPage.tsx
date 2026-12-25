@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BRAND_NAME } from '../lib/brand.js';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -88,14 +89,14 @@ export default function SetupPage() {
     <div className="setup-root">
       <div className="setup-card">
         <div className="setup-card-header">
-          <h1>ברוכים הבאים ל-Giftly</h1>
+          <h1>ברוכים הבאים <span style={{ whiteSpace: 'nowrap' }}>ל-{BRAND_NAME}</span></h1>
           <p>בואו נכיר אתכם קצת יותר כדי שנוכל להציע את המתנות המושלמות.</p>
         </div>
 
         <div className="setup-card-body">
           <form onSubmit={handleSubmit} className="fields-stack">
 
-            <section className="setup-section ai-border">
+            <section className="setup-section">
               <h2 className="setup-section-title accent">תמונת פרופיל</h2>
               <AvatarPicker
                 mode={form.avatar_mode}
@@ -167,7 +168,7 @@ export default function SetupPage() {
               </div>
             </section>
 
-            <section className="setup-section ai-border">
+            <section className="setup-section">
               <h2 className="setup-section-title accent">
                 <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--heritage-gold)' }}>auto_awesome</span>
                 תחומי עניין
