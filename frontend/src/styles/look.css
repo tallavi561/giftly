@@ -1,13 +1,13 @@
-/* Layout and page compositions. The motif is two overlapping discs, soft red and
+/* Layout and page compositions. The motif is two overlapping discs, violet and
    light blue: behind the hero, on cards. Products sit in
    arches and circles that change shape on hover. Overlaps are plain
    translucent color (no blend modes), so they can move without cost. */
 
-.tone-0 { --t1: #fbdad7; --t2: #a92c35; }
+.tone-0 { --t1: #d9cbf6; --t2: #4a2c82; }
 .tone-1 { --t1: #c9e7f6; --t2: #17607f; }
-.tone-2 { --t1: #f5b5b0; --t2: #7d1b24; }
+.tone-2 { --t1: #fbd5da; --t2: #b3263a; }
 .tone-3 { --t1: #a3d6ee; --t2: #0f4a66; }
-.tone-4 { --t1: #e4dcec; --t2: #5b4274; }
+.tone-4 { --t1: #ece4fb; --t2: #5a349c; }
 .tone-5 { --t1: #e6f4fb; --t2: #17607f; }
 
 /* ── Products ── */
@@ -20,6 +20,8 @@
 /* A tall arch, a circle and a leaf */
 .mosaic { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 18px; height: 100%; }
 .mosaic > * { animation: settle 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; transition: border-radius 0.7s cubic-bezier(0.3, 0.8, 0.2, 1); }
+/* The one strong red: the heart of the logo */
+.mosaic > .tone-2:nth-child(3) { --t1: #d9414c; --t2: #fff; }
 .mosaic > :nth-child(1) { grid-row: span 2; border-radius: 400px 400px 28px 28px; }
 .mosaic > :nth-child(1) .material-symbols-outlined { font-size: 150px; }
 .mosaic > :nth-child(2) { border-radius: 400px; animation-delay: 0.1s; }

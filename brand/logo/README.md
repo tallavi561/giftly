@@ -9,9 +9,10 @@ one in between, one light blue), and a red heart stands in for the o.
 | `violella-pastel.png` | Oil pastel | Kept as an alternative |
 | `violella-pencil.png` | Coloured pencil | Kept as an alternative |
 | `violella-marker.png` | Marker | Kept as an alternative |
-| `violella-icon.png` | Brush and gouache | Site icon: the flower alone, facing up |
+| `violella-icon.png` | Brush and gouache | Site icon: the V with its flower, bolder than in the logo |
 
 The app uses reduced copies in `frontend/public`: `violella-logo.webp`, `favicon.png`, `apple-touch-icon.png`.
+`icon.py` writes the last two itself.
 
 All files have a transparent background and are meant for light surfaces.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 - 2026-12-25
+
+- The salmon shapes are gone: violet and light blue carry the login page, home, contacts, calendar and
+  profile, and red is the red of the logo's heart, in small accents only.
+- The site icon is the V of the logo with its flower.
+- The coffee icon no longer looks cut off.
+- The housewarming label in the calendar is a darker green, so it is easier to read.
+
 ## 1.1.0 - 2026-12-25
 
 - The app is now called Violella: screens, emails, page title and package name.
