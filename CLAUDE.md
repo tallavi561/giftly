@@ -73,7 +73,7 @@ Two sister hierarchies, cloud and computer. Neither is part of the other.
 - One session is its own manager. With more than one, one collects the requests and the others carry
   them out. No further levels and no level words.
 - They do not report to the cloud main session, but they do not merge: they open a pull request, and
-  the main session merges it into `develop` after the separate review.
+  the main session merges it into `develop` under the Git rules above.
 - A computer session that cannot go on in the cloud pushes, writes in git what is done and what is
   left, and a new session continues from there.
 
