@@ -136,7 +136,7 @@ useShellConfig({ headerExtra: <button>...</button> });
 
 **מטרה:** התחברות/הרשמה.
 
-- לוגו: `logo-wordmark.png` — קרופ רחב (823×392px) מתוך `logo.png` המקורי (canvas ריבועי עם המון padding לבן סביב הוורדמארק). **אין** כותרת `<h1>Giftly</h1>` נפרדת — הלוגו עצמו הוא ה-wordmark המלא, וכפילות טקסט תוקנה.
+- לוגו: `violella-logo.webp`, ציור מכחול מקורי דרך הרכיב `BrandLogo`. המקור והחלופות נמצאים ב-`brand/logo`. **אין** שם מוצר בטקסט לידו.
 - שני טאבים: התחברות / הרשמה (`.login-tabs`), עם pill רקע (`::before`) שגדל מ-`scaleX(0.8)` ל-`scaleX(1)` באנימציה של 0.8 שניות, עקומת easing `cubic-bezier(0.34, 1.56, 0.64, 1)` (overshoot קליל).
 - שדות: אימייל, סיסמה (עם toggle הצגה/הסתרה), "שכחתי סיסמה".
 - הרשמה → `supabase.auth.signUp` → הודעת "נשלח מייל אימות".

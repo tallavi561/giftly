@@ -11,20 +11,6 @@ import { nextEventOccurrence, daysUntil } from '../lib/utils.js';
 
 const logger = new Logger('HomePage');
 
-const EVENT_TYPE_ICONS: Record<string, string> = {
-  'יום הולדת': 'cake',
-  'יום נישואין': 'favorite',
-  'חג': 'celebration',
-  'סיום לימודים': 'school',
-};
-
-// Each occasion keeps one color so the list can be scanned without reading it.
-const EVENT_TYPE_TONES: Record<string, string> = {
-  'יום נישואין': 'rose',
-  'חג': 'amber',
-  'סיום לימודים': 'teal',
-};
-
 function formatCountdown(days: number): string {
   if (days === 0) return 'היום!';
   if (days === 1) return 'מחר!';
@@ -99,9 +85,8 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="home-hero-text">
-        <p>הנה האירועים הקרובים ששווה להתכונן אליהם</p>
-      </section>
+      {/* The event card carries the visible heading; without one the page still needs a name */}
+      {(loading || !spotlight) && <h1 className="sr-only">האירועים הקרובים</h1>}
 
       {loading ? (
         <SkeletonCards hero />
@@ -201,17 +186,18 @@ export default function HomePage() {
 
           <div className="home-section-title">
             <h3>רעיונות מהירים</h3>
+            <span className="home-soon">בקרוב</span>
           </div>
           <div className="home-categories-row">
-            <div className="home-cat-chip" title="בקרוב">
+            <div className="home-cat-chip">
               <span className="material-symbols-outlined">card_giftcard</span>
               מתנות פופולריות
             </div>
-            <div className="home-cat-chip" title="בקרוב">
+            <div className="home-cat-chip">
               <span className="material-symbols-outlined">local_cafe</span>
               חוויות ובילויים
             </div>
-            <div className="home-cat-chip" title="בקרוב">
+            <div className="home-cat-chip">
               <span className="material-symbols-outlined">sell</span>
               עד ₪150
             </div>
@@ -225,13 +211,21 @@ export default function HomePage() {
               </div>
               <div className="home-upcoming-list">
                 {rest.map(item => {
-                  const name = (item.contact.user_profile as any)?.display_name ?? item.contact.name;
+                  const { contact } = item;
+                  const profile = contact.user_profile;
+                  const name = profile?.display_name ?? contact.name;
                   return (
                     <div key={item.contact.id} className="home-event-card-item" onClick={() => navigate(`/contact/${item.contact.id}`)}>
                       <div className="home-event-item-right">
-                        <div className={`home-event-item-icon ${EVENT_TYPE_TONES[item.type] ?? ''}`}>
-                          <Avatar name={name} gender={item.contact.gender} birthDate={item.contact.birth_date} avatarMode={item.contact.avatar_mode} avatarUrl={item.contact.avatar_url} size={52} />
-                          <span className="material-symbols-outlined icon-fill">{EVENT_TYPE_ICONS[item.type] ?? 'event'}</span>
+                        <div className="home-event-item-icon">
+                          <Avatar
+                            name={name}
+                            gender={profile?.gender ?? contact.gender}
+                            birthDate={profile?.birth_date ?? contact.birth_date}
+                            avatarMode={profile?.avatar_mode ?? contact.avatar_mode}
+                            avatarUrl={profile?.avatar_url ?? contact.avatar_url}
+                            size={52}
+                          />
                         </div>
                         <div className="home-event-item-info">
                           <h4>{item.type} ל{name}</h4>

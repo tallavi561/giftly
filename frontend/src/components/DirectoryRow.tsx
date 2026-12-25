@@ -11,7 +11,7 @@ export default function DirectoryRow({ name, note, onClick, children }: {
         <strong>{name}</strong>
         {note && <span>{note}</span>}
       </span>
-      <span className="material-symbols-outlined directory-arrow">arrow_back</span>
+      <span className="material-symbols-outlined directory-arrow" aria-hidden="true">arrow_back</span>
     </button>
   );
 }

@@ -958,7 +958,7 @@ a { text-decoration: none; color: inherit; }
    SWIPEABLE RECOMMENDATION CARDS
    Clean, minimal, premium — a subtle border, the "Celebratory
    Glow" ambient shadow on hover, and a Heritage Gold accent
-   edge marking these as AI-crafted (see .ai-border above).
+   edge marking these as AI-crafted.
 ══════════════════════════════════════════ */
 .tag-row { position: relative; margin-top: 12px; }
 .tag-track {

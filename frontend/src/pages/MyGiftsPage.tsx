@@ -48,14 +48,6 @@ function StarRating({ value, big, onChange }: { value: number | null; big?: bool
 }
 
 function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolean; onRate: (id: string, r: number, reason?: FeedbackReason) => void }) {
-  // Bump on every activation so the title/description key changes below force
-  // a remount, replaying the reveal animation each time the card is scrolled to
-  // (CSS animations only auto-play once, at mount).
-  const [playKey, setPlayKey] = useState(0);
-  useEffect(() => {
-    if (isActive) setPlayKey(k => k + 1);
-  }, [isActive]);
-
   // A rating of 3 or below requires a reason before it's sent (backend §7.1) —
   // hold the star click here and ask, rather than submitting immediately.
   const [pendingRating, setPendingRating] = useState<number | null>(null);
@@ -84,10 +76,8 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
             דורג
           </span>
         )}
-        <div className="typing-container" key={`title-${playKey}`}>
-          <h2 className="mg-feed-title typing-text">{s.title}</h2>
-        </div>
-        {s.description && <p className="mg-feed-desc typing-desc" key={`desc-${playKey}`}>{s.description}</p>}
+        <h2 className="mg-feed-title">{s.title}</h2>
+        {s.description && <p className="mg-feed-desc">{s.description}</p>}
         {s.category && <span className="mg-feed-category">{s.category}</span>}
 
         <div className="mg-feed-rating-area">

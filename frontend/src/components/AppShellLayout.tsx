@@ -90,18 +90,8 @@ export default function AppShellLayout({ children }: Props) {
         </div>
       </header>
 
-      <div className="app-body">
-        {/* Page content */}
-        <main className={`main-content${fullBleed ? ' full-bleed' : ''}`}>
-          <ShellConfigContext.Provider value={setConfig}>
-            {/* Keyed by path so every page makes its entrance */}
-            <div className="page-enter" key={location.pathname}>{children}</div>
-          </ShellConfigContext.Provider>
-        </main>
-      </div>
-
       {/* One nav: in the header on desktop, a tab bar on phones */}
-      <nav className="nav">
+      <nav className="nav" aria-label="ניווט ראשי">
         <span
           className="nav-marker"
           style={{ transform: `translateX(${-100 * Math.max(activeIndex, 0)}%)`, opacity: activeIndex < 0 ? 0 : 1 }}
@@ -114,11 +104,21 @@ export default function AppShellLayout({ children }: Props) {
             aria-current={i === activeIndex ? 'page' : undefined}
             onClick={() => navigate(item.path)}
           >
-            <span className={`material-symbols-outlined${i === activeIndex ? ' icon-fill' : ''}`}>{item.icon}</span>
+            <span className={`material-symbols-outlined${i === activeIndex ? ' icon-fill' : ''}`} aria-hidden="true">{item.icon}</span>
             {item.label}
           </button>
         ))}
       </nav>
+
+      <div className="app-body">
+        {/* Page content */}
+        <main className={`main-content${fullBleed ? ' full-bleed' : ''}`}>
+          <ShellConfigContext.Provider value={setConfig}>
+            {/* No key here: remounting per path would re-run the profile check on every tab */}
+            <div className="page-enter">{children}</div>
+          </ShellConfigContext.Provider>
+        </main>
+      </div>
     </div>
   );
 }

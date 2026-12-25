@@ -16,10 +16,7 @@ const logger = new Logger('FindGiftPage');
 // fit/not-fit now call the real backend (Phase 2 — search-more + binary rate).
 
 function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: boolean; onRate: (id: string, fit: 'FIT' | 'NOT_FIT') => void }) {
-  const [playKey, setPlayKey] = useState(0);
   const fit = rec.rating === 5 ? 'FIT' : rec.rating === 2 ? 'NOT_FIT' : null;
-
-  useEffect(() => { if (isActive) setPlayKey(k => k + 1); }, [isActive]);
 
   return (
     <section className={`mg-feed-item${isActive ? ' active' : ''}`}>
@@ -31,10 +28,8 @@ function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: bo
             {Math.round(rec.score <= 1 ? rec.score * 100 : rec.score)}% התאמה
           </span>
         )}
-        <div className="typing-container" key={`title-${playKey}`}>
-          <h2 className="mg-feed-title typing-text">{rec.title}</h2>
-        </div>
-        {rec.description && <p className="mg-feed-desc typing-desc" key={`desc-${playKey}`}>{rec.description}</p>}
+        <h2 className="mg-feed-title">{rec.title}</h2>
+        {rec.description && <p className="mg-feed-desc">{rec.description}</p>}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {rec.category && <span className="mg-feed-category">{rec.category}</span>}
           {rec.estimated_price != null && <span className="mg-feed-category">₪{rec.estimated_price}</span>}

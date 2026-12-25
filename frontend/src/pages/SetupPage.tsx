@@ -96,7 +96,7 @@ export default function SetupPage() {
         <div className="setup-card-body">
           <form onSubmit={handleSubmit} className="fields-stack">
 
-            <section className="setup-section ai-border">
+            <section className="setup-section">
               <h2 className="setup-section-title accent">תמונת פרופיל</h2>
               <AvatarPicker
                 mode={form.avatar_mode}
@@ -168,7 +168,7 @@ export default function SetupPage() {
               </div>
             </section>
 
-            <section className="setup-section ai-border">
+            <section className="setup-section">
               <h2 className="setup-section-title accent">
                 <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--heritage-gold)' }}>auto_awesome</span>
                 תחומי עניין

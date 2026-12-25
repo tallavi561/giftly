@@ -6,6 +6,8 @@
 - New hand-painted logo and site icon. The artwork, three alternatives and their source are in `brand/logo`.
 - New design: white page with overlapping shapes, new illustrated portraits, and three colours with fixed
   roles. Violet is for anything you press, light blue for surfaces, soft red for decoration and emphasis.
+- Linked contacts show their own profile picture in the home page list as well.
+- Removed with the redesign: the small burst after a 5-star rating and the text reveal in the gift feeds.
 - Emails are sent from `violella.com` addresses; they will only go out once that domain is verified in Resend.
 - Render service names stay `giftly-*`, because renaming them would create new services.
 
