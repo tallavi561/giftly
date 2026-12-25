@@ -172,6 +172,23 @@
 .form-field label { font-size: 15px; color: var(--on-surface); } .login-forgot button { font-size: 15px; }
 @media (max-width: 860px) { .login-card { grid-template-columns: minmax(0, 1fr); align-content: start; } .login-art { order: 0; height: 290px; border-radius: 0 0 50% 50% / 0 0 60px 60px; } .login-art .mosaic { width: 270px; height: 220px; gap: 12px; } .login-art .mosaic .material-symbols-outlined { font-size: 60px !important; } .login-logo { margin-bottom: 20px; } }
 
+/* Fixed by Google's branding guidelines, not by our palette. */
+.google-btn { width: 100%; min-height: 48px; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; border-radius: 999px; font-size: 16px; font-weight: 600; transition: background 0.15s; }
+.google-btn:hover { background: #f7f8f8; } .google-btn:disabled { color: #5f6368; cursor: progress; }
+.login-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 15px; color: var(--on-surface-variant); }
+.login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-card); }
+.eye-toggle { left: 4px; width: 44px; height: 44px; justify-content: center; } .password-wrapper input { padding-left: 52px; }
+.login-card-body :is(.form-error, .form-success), .new-password-card :is(.form-error, .form-success) { font-size: 15px; margin-bottom: 16px; }
+
+/* ── New password ── */
+.new-password-root { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; background: #fff; }
+.new-password-root .brand-logo { width: 240px; margin-bottom: 40px; }
+.new-password-card { width: 100%; max-width: 410px; }
+.new-password-card h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.2; margin-bottom: 8px; }
+.new-password-card > p { font-size: 17px; line-height: 1.5; color: var(--on-surface-variant); margin-bottom: 24px; }
+.new-password-back { width: 100%; min-height: 44px; margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--primary); }
+.new-password-back:hover { text-decoration: underline; }
+
 /* ── Gift feed ── */
 .hide-scrollbar { scrollbar-width: none; } .hide-scrollbar::-webkit-scrollbar { display: none; }
 .mg-feed-wrap { position: relative; }

@@ -1,43 +1,29 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { User } from '@supabase/supabase-js';
+import { createContext, useContext, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { Logger } from '../lib/logger.js';
+import type { AuthErrorKind } from '../lib/authErrors.js';
+import { startGoogleSignIn } from '../lib/googleSignIn.js';
+import { saveNewPassword } from '../lib/newPassword.js';
+import { LOGIN_PATH, NEW_PASSWORD_PATH } from '../lib/returnPath.js';
+import { useSession, type SessionState } from './useSession.js';
 
 const logger = new Logger('auth');
 
-interface AuthContextValue {
-  user: User | null;
-  loading: boolean;
+interface AuthContextValue extends Omit<SessionState, 'endRecovery'> {
   signIn: (email: string, password: string) => ReturnType<typeof supabase.auth.signInWithPassword>;
   signUp: (email: string, password: string) => ReturnType<typeof supabase.auth.signUp>;
+  /** Leaves the site for Google. Returns the reason when that was not possible. */
+  signInWithGoogle: () => Promise<AuthErrorKind | null>;
   signOut: () => ReturnType<typeof supabase.auth.signOut>;
   resetPassword: (email: string) => ReturnType<typeof supabase.auth.resetPasswordForEmail>;
+  /** Only for the person whose reset link was opened. Returns the reason when it was not saved. */
+  updatePassword: (password: string) => Promise<AuthErrorKind | null>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Supabase can issue a valid session for an unconfirmed address (e.g. if the
-// project's "Confirm email" setting is off) — never treat that as logged in.
-function confirmedUser(user: User | null | undefined): User | null {
-  if (!user || !user.email_confirmed_at) return null;
-  return user;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(confirmedUser(data.session?.user));
-      setLoading(false);
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      logger.info('Auth state changed', { event: _e, userId: session?.user?.id });
-      setUser(confirmedUser(session?.user));
-    });
-    return () => subscription.unsubscribe();
-  }, []);
+  const { endRecovery, ...session } = useSession();
 
   const signIn = (email: string, password: string) => {
     logger.info('Sign in', { email });
@@ -48,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: window.location.origin + LOGIN_PATH },
     });
   };
   const signOut = () => {
@@ -58,12 +44,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resetPassword = (email: string) => {
     logger.info('Reset password requested', { email });
     return supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin,
+      redirectTo: window.location.origin + NEW_PASSWORD_PATH,
     });
+  };
+  const signInWithGoogle = async () => {
+    logger.info('Sign in with Google');
+    const failure = await startGoogleSignIn(window.location.origin + LOGIN_PATH, {
+      auth: supabase.auth,
+      supabaseUrl: import.meta.env.VITE_SUPABASE_URL as string,
+      anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY as string,
+      fetch: window.fetch.bind(window),
+      goTo: url => window.location.assign(url),
+    });
+    if (failure) logger.warn('Google sign-in did not start', { reason: failure });
+    return failure;
+  };
+  const updatePassword = async (password: string) => {
+    const failure = session.recovery && session.user
+      ? await saveNewPassword(password, session.user.id, supabase.auth)
+      : 'sessionExpired';
+    if (failure) logger.warn('Password not updated', { reason: failure });
+    else logger.info('Password updated');
+    if (!failure || failure === 'sessionExpired') endRecovery();
+    return failure;
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut, resetPassword }}>
+    <AuthContext.Provider value={{
+      ...session,
+      signIn, signUp, signInWithGoogle, signOut, resetPassword, updatePassword,
+    }}>
       {children}
     </AuthContext.Provider>
   );

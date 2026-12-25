@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { BRAND_NAME } from '../lib/brand.js';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
+import { readReturnPath } from '../lib/returnPath.js';
+import { suggestDisplayName } from '../lib/suggestedName.js';
 import { useAuth } from '../context/AuthContext.js';
 import LocationBirthFields from '../components/LocationBirthFields.js';
 import InterestPicker from '../components/InterestPicker.js';
@@ -41,7 +43,7 @@ export default function SetupPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [form, setForm] = useState({
-    display_name: '', nickname: '', interests: [] as string[], bio: '',
+    display_name: suggestDisplayName(user), nickname: '', interests: [] as string[], bio: '',
     gender: '', birth_date: '', city: '', country: '',
     privacy_level: 'approval', privacy_password: '', privacy_password_confirm: '',
     avatar_mode: 'illustrated' as AvatarMode, avatar_url: null as string | null,
@@ -77,7 +79,7 @@ export default function SetupPage() {
         avatar_url: form.avatar_url,
       });
       logger.info('User profile created');
-      navigate('/');
+      navigate(readReturnPath(user?.id), { replace: true });
     } catch (err) {
       setError((err as Error).message);
     } finally {

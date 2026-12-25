@@ -1,36 +1,62 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { Logger } from '../lib/logger.js';
+import { classifyAuthError } from '../lib/authErrors.js';
+import { AUTH_ERROR_TEXTS, LOGIN_TEXTS } from '../lib/authTexts.js';
+import { readReturnPath } from '../lib/returnPath.js';
+import GoogleButton from '../components/GoogleButton.js';
+import PasswordField from '../components/PasswordField.js';
 import ProductMosaic from '../components/ProductMosaic.js';
 import BrandLogo from '../components/BrandLogo.js';
 
 const logger = new Logger('LoginPage');
 
+interface Notice {
+  kind: 'error' | 'success';
+  text: string;
+}
+
 export default function LoginPage() {
-  const { signIn, signUp, signOut, resetPassword } = useAuth();
-  const navigate = useNavigate();
+  const {
+    user, loading: checkingSession, callbackError,
+    signIn, signUp, signInWithGoogle, signOut, resetPassword,
+  } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>('login');
-  const [error, setError] = useState('');
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [loading, setLoading] = useState(false);
+  const [openingGoogle, setOpeningGoogle] = useState(false);
+
+  useEffect(() => {
+    if (callbackError) showError(AUTH_ERROR_TEXTS[callbackError]);
+  }, [callbackError]);
+
+  // "Back" from Google can restore this page exactly as it was left, still waiting.
+  useEffect(() => {
+    const stopWaiting = () => setOpeningGoogle(false);
+    window.addEventListener('pageshow', stopWaiting);
+    return () => window.removeEventListener('pageshow', stopWaiting);
+  }, []);
+
+  function showError(text: string) {
+    setNotice({ kind: 'error', text });
+  }
 
   function switchMode(next: 'login' | 'signup') {
     setMode(next);
-    setError('');
+    setNotice(null);
     setPassword('');
     setConfirm('');
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setError('');
+    setNotice(null);
     if (mode === 'signup' && password !== confirm) {
-      setError('הסיסמאות אינן תואמות');
+      showError(LOGIN_TEXTS.mismatch);
       return;
     }
     setLoading(true);
@@ -39,29 +65,42 @@ export default function LoginPage() {
     setLoading(false);
     if (err) {
       logger.warn('Auth failed', { mode, error: err.message });
-      setError(err.message);
+      showError(AUTH_ERROR_TEXTS[classifyAuthError(err)]);
       return;
     }
     if (mode === 'signup') {
-      setError('נשלח מייל אימות — בדוק את תיבת הדואר שלך');
+      setNotice({ kind: 'success', text: LOGIN_TEXTS.confirmationSent });
       return;
     }
     if (data.user && !data.user.email_confirmed_at) {
       logger.warn('Sign-in blocked: email not confirmed', { userId: data.user.id });
       await signOut();
-      setError('יש לאשר את כתובת המייל לפני ההתחברות — בדוק את תיבת הדואר שלך');
+      showError(LOGIN_TEXTS.emailNotConfirmed);
       return;
     }
     logger.info('Logged in successfully');
-    navigate('/');
+  }
+
+  async function handleGoogle() {
+    setNotice(null);
+    setOpeningGoogle(true);
+    const failure = await signInWithGoogle();
+    if (!failure) return; // the browser is on its way to Google
+    setOpeningGoogle(false);
+    showError(AUTH_ERROR_TEXTS[failure]);
   }
 
   async function handleForgotPassword() {
-    if (!email) { setError('הזן קודם את כתובת האימייל שלך למעלה'); return; }
-    setError('');
+    if (!email) { showError(LOGIN_TEXTS.emailMissing); return; }
+    setNotice(null);
     const { error: err } = await resetPassword(email);
-    setError(err ? err.message : 'נשלח אליך מייל לאיפוס הסיסמה');
+    if (err) showError(AUTH_ERROR_TEXTS[classifyAuthError(err)]);
+    else setNotice({ kind: 'success', text: LOGIN_TEXTS.resetSent });
   }
+
+  if (checkingSession) return <div className="loading">טוען...</div>;
+  // Also the landing page after Google and after confirming an email.
+  if (user) return <Navigate to={readReturnPath(user.id)} replace />;
 
   return (
     <div className="login-root">
@@ -89,11 +128,14 @@ export default function LoginPage() {
             </button>
           </div>
 
-          {error && (
-            <div className={error.includes('נשלח') ? 'form-success' : 'form-error'}>
-              {error}
+          {notice && (
+            <div className={notice.kind === 'success' ? 'form-success' : 'form-error'} role={notice.kind === 'success' ? 'status' : 'alert'}>
+              {notice.text}
             </div>
           )}
+
+          <GoogleButton waiting={openingGoogle} onClick={handleGoogle} />
+          <div className="login-divider">{LOGIN_TEXTS.orWithEmail}</div>
 
           <form onSubmit={handleSubmit}>
             <div className="form-field">
@@ -108,40 +150,11 @@ export default function LoginPage() {
               />
             </div>
 
-            <div className="form-field">
-              <label htmlFor="password">סיסמה</label>
-              <div className="password-wrapper">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="הכנס סיסמה"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                />
-                <button type="button" className="eye-toggle" onClick={() => setShowPassword(s => !s)}>
-                  <span className="material-symbols-outlined">{showPassword ? 'visibility' : 'visibility_off'}</span>
-                </button>
-              </div>
-            </div>
-
+            <PasswordField id="password" label="סיסמה" placeholder="הכנס סיסמה" value={password} onChange={setPassword}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
             {mode === 'signup' && (
-              <div className="form-field">
-                <label htmlFor="confirm">אימות סיסמה</label>
-                <div className="password-wrapper">
-                  <input
-                    id="confirm"
-                    type={showConfirm ? 'text' : 'password'}
-                    placeholder="חזור על הסיסמה"
-                    value={confirm}
-                    onChange={e => setConfirm(e.target.value)}
-                    required
-                  />
-                  <button type="button" className="eye-toggle" onClick={() => setShowConfirm(s => !s)}>
-                    <span className="material-symbols-outlined">{showConfirm ? 'visibility' : 'visibility_off'}</span>
-                  </button>
-                </div>
-              </div>
+              <PasswordField id="confirm" label="אימות סיסמה" placeholder="חזור על הסיסמה" value={confirm} onChange={setConfirm}
+                autoComplete="new-password" />
             )}
 
             {mode === 'login' && (

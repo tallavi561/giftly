@@ -1,8 +1,12 @@
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.js';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError } from './lib/api.js';
+import {
+  forgetReturnPath, rememberReturnPath, LOGIN_PATH, NEW_PASSWORD_PATH, SETUP_PATH,
+} from './lib/returnPath.js';
 import LoginPage from './pages/LoginPage.js';
+import NewPasswordPage from './pages/NewPasswordPage.js';
 import HomePage from './pages/HomePage.js';
 import ContactsListPage from './pages/ContactsListPage.js';
 import ContactPage from './pages/ContactPage.js';
@@ -17,10 +21,20 @@ import GroupDetailPage from './pages/GroupDetailPage.js';
 import JoinPage from './pages/JoinPage.js';
 import AppShellLayout from './components/AppShellLayout.js';
 
+// Sends to a step that has to come first, and remembers the page to come back to.
+function RedirectVia({ to }: { to: string }) {
+  const { pathname, search } = useLocation();
+  const { lastUserId } = useAuth();
+  useEffect(() => {
+    rememberReturnPath(pathname + search, lastUserId);
+  }, [pathname, search, lastUserId]);
+  return <Navigate to={to} replace />;
+}
+
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="loading">טוען...</div>;
-  return user ? <>{children}</> : <Navigate to="/login" replace />;
+  return user ? <>{children}</> : <RedirectVia to={LOGIN_PATH} />;
 }
 
 function SetupGuard({ children }: { children: ReactNode }) {
@@ -28,15 +42,24 @@ function SetupGuard({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<'checking' | 'has-profile' | 'no-profile' | 'error'>('checking');
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || loading) return; // while loading, the address may still lead elsewhere
+    let left = false;
     setStatus('checking');
     api.userProfile.me()
-      .then(() => setStatus('has-profile'))
-      .catch(err => setStatus(err instanceof ApiError && err.status === 404 ? 'no-profile' : 'error'));
-  }, [user]);
+      .then(() => {
+        if (left) return;
+        forgetReturnPath(); // signed in and set up: arrived
+        setStatus('has-profile');
+      })
+      .catch(err => {
+        if (left) return;
+        setStatus(err instanceof ApiError && err.status === 404 ? 'no-profile' : 'error');
+      });
+    return () => { left = true; };
+  }, [user, loading]);
 
   if (loading) return <div className="loading">טוען...</div>;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <RedirectVia to={LOGIN_PATH} />;
   if (status === 'checking') return <div className="loading">טוען...</div>;
   if (status === 'error') {
     return (
@@ -46,7 +69,7 @@ function SetupGuard({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (status === 'no-profile') return <Navigate to="/setup" replace />;
+  if (status === 'no-profile') return <RedirectVia to={SETUP_PATH} />;
   return <>{children}</>;
 }
 
@@ -66,8 +89,9 @@ export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/setup" element={<ProtectedRoute><SetupPage /></ProtectedRoute>} />
+        <Route path={LOGIN_PATH} element={<LoginPage />} />
+        <Route path={NEW_PASSWORD_PATH} element={<NewPasswordPage />} />
+        <Route path={SETUP_PATH} element={<ProtectedRoute><SetupPage /></ProtectedRoute>} />
         <Route path="/approve-request" element={<ApproveRequestPage />} />
         <Route element={<Shell />}>
           <Route path="/" element={<SetupGuard><HomePage /></SetupGuard>} />
