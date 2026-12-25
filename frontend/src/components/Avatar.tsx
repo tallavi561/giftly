@@ -41,7 +41,7 @@ const SKIN_SHADE = '#dc9f79';
 const INK = '#2b2430';
 const HAIR = ['#2c2229', '#4b2f27', '#7a4a2f', '#a8693c'];
 const CLOTHES = ['#d13b43', '#2b6f92', '#1d2638', '#ffffff', '#e8a13a'];
-const BACKDROPS = ['#fcd5d1', '#cbe8f6', '#e6dff0'];
+const BACKDROPS = ['#fbd5da', '#cbe8f6', '#e6dff0'];
 
 /** Each style has a layer behind the head and one in front of it. */
 type HairStyle = { back?: ReactNode; front: ReactNode };

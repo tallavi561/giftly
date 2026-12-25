@@ -1,6 +1,6 @@
 /* ── Design system ──
    White page and three brand colours, each with one job: violet for anything you
-   press, light blue for surfaces, soft red for decoration and emphasis only. Suez One
+   press and the main shapes, light blue for surfaces, the red of the logo's heart for small accents. Suez One
    for headings, Assistant for everything else. This file holds tokens and
    everyday components; layout and compositions live in styles/look.css. */
 :root {
@@ -30,11 +30,11 @@
   --on-secondary: #ffffff;
   --on-secondary-container: #17607f;
 
-  --tertiary: #a92c35;
-  --tertiary-container: #fdeae8;
-  --tertiary-fixed: #fbdad7;
+  --tertiary: #b3263a;
+  --tertiary-container: #fdeaed;
+  --tertiary-fixed: #fbd5da;
   --on-tertiary: #ffffff;
-  --on-tertiary-container: #a92c35;
+  --on-tertiary-container: #b3263a;
 
   --error: #dc2626;
   --error-container: #fee2e2;
@@ -46,7 +46,7 @@
 
   --royal-purple: #7b4fc4;
   --heritage-gold: #17607f;
-  --soft-rose: #a92c35;
+  --soft-rose: #b3263a;
 
   --shadow-1: none;
   --shadow-2: 0 6px 20px rgba(23,25,28,0.08);
