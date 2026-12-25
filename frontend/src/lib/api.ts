@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
 import { Logger } from './logger.js';
+import { texts } from '../i18n/index.js';
 
 const logger = new Logger('api');
 
@@ -38,7 +39,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     // cold start dropping the connection mid-response. Surface a retryable
     // message instead of the raw "Unexpected end of JSON input" exception.
     logger.error(`${options.method ?? 'GET'} ${path} returned an invalid response body`, e);
-    throw new Error('החיבור לשרת נכשל, נסה שוב בעוד כמה שניות');
+    throw new Error(texts().common.serverUnreachable);
   }
 }
 

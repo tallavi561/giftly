@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { Logger } from '../lib/logger.js';
 import { classifyAuthError } from '../lib/authErrors.js';
-import { AUTH_ERROR_TEXTS, LOGIN_TEXTS } from '../lib/authTexts.js';
+import { useTexts } from '../i18n/index.js';
 import { readReturnPath } from '../lib/returnPath.js';
 import GoogleButton from '../components/GoogleButton.js';
 import PasswordField from '../components/PasswordField.js';
@@ -18,6 +18,7 @@ interface Notice {
 }
 
 export default function LoginPage() {
+  const t = useTexts();
   const {
     user, loading: checkingSession, callbackError,
     signIn, signUp, signInWithGoogle, signOut, resetPassword,
@@ -31,7 +32,7 @@ export default function LoginPage() {
   const [openingGoogle, setOpeningGoogle] = useState(false);
 
   useEffect(() => {
-    if (callbackError) showError(AUTH_ERROR_TEXTS[callbackError]);
+    if (callbackError) showError(t.authErrors[callbackError]);
   }, [callbackError]);
 
   // "Back" from Google can restore this page exactly as it was left, still waiting.
@@ -56,7 +57,7 @@ export default function LoginPage() {
     e.preventDefault();
     setNotice(null);
     if (mode === 'signup' && password !== confirm) {
-      showError(LOGIN_TEXTS.mismatch);
+      showError(t.login.mismatch);
       return;
     }
     setLoading(true);
@@ -65,17 +66,17 @@ export default function LoginPage() {
     setLoading(false);
     if (err) {
       logger.warn('Auth failed', { mode, error: err.message });
-      showError(AUTH_ERROR_TEXTS[classifyAuthError(err)]);
+      showError(t.authErrors[classifyAuthError(err)]);
       return;
     }
     if (mode === 'signup') {
-      setNotice({ kind: 'success', text: LOGIN_TEXTS.confirmationSent });
+      setNotice({ kind: 'success', text: t.login.confirmationSent });
       return;
     }
     if (data.user && !data.user.email_confirmed_at) {
       logger.warn('Sign-in blocked: email not confirmed', { userId: data.user.id });
       await signOut();
-      showError(LOGIN_TEXTS.emailNotConfirmed);
+      showError(t.login.emailNotConfirmed);
       return;
     }
     logger.info('Logged in successfully');
@@ -87,18 +88,18 @@ export default function LoginPage() {
     const failure = await signInWithGoogle();
     if (!failure) return; // the browser is on its way to Google
     setOpeningGoogle(false);
-    showError(AUTH_ERROR_TEXTS[failure]);
+    showError(t.authErrors[failure]);
   }
 
   async function handleForgotPassword() {
-    if (!email) { showError(LOGIN_TEXTS.emailMissing); return; }
+    if (!email) { showError(t.login.emailMissing); return; }
     setNotice(null);
     const { error: err } = await resetPassword(email);
-    if (err) showError(AUTH_ERROR_TEXTS[classifyAuthError(err)]);
-    else setNotice({ kind: 'success', text: LOGIN_TEXTS.resetSent });
+    if (err) showError(t.authErrors[classifyAuthError(err)]);
+    else setNotice({ kind: 'success', text: t.login.resetSent });
   }
 
-  if (checkingSession) return <div className="loading">טוען...</div>;
+  if (checkingSession) return <div className="loading">{t.common.loading}</div>;
   // Also the landing page after Google and after confirming an email.
   if (user) return <Navigate to={readReturnPath(user.id)} replace />;
 
@@ -117,14 +118,14 @@ export default function LoginPage() {
               className={`login-tab${mode === 'login' ? ' active' : ''}`}
               onClick={() => switchMode('login')}
             >
-              התחברות
+              {t.login.signInTab}
             </button>
             <button
               type="button"
               className={`login-tab${mode === 'signup' ? ' active' : ''}`}
               onClick={() => switchMode('signup')}
             >
-              הרשמה
+              {t.login.signUpTab}
             </button>
           </div>
 
@@ -135,37 +136,37 @@ export default function LoginPage() {
           )}
 
           <GoogleButton waiting={openingGoogle} onClick={handleGoogle} />
-          <div className="login-divider">{LOGIN_TEXTS.orWithEmail}</div>
+          <div className="login-divider">{t.login.orWithEmail}</div>
 
           <form onSubmit={handleSubmit}>
             <div className="form-field">
-              <label htmlFor="email">דואר אלקטרוני</label>
+              <label htmlFor="email">{t.login.email}</label>
               <input
                 id="email"
                 type="email"
-                placeholder="הכנס אימייל"
+                placeholder={t.login.emailPlaceholder}
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
               />
             </div>
 
-            <PasswordField id="password" label="סיסמה" placeholder="הכנס סיסמה" value={password} onChange={setPassword}
+            <PasswordField id="password" label={t.login.password} placeholder={t.login.passwordPlaceholder} value={password} onChange={setPassword}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
             {mode === 'signup' && (
-              <PasswordField id="confirm" label="אימות סיסמה" placeholder="חזור על הסיסמה" value={confirm} onChange={setConfirm}
+              <PasswordField id="confirm" label={t.login.confirmPassword} placeholder={t.login.confirmPasswordPlaceholder} value={confirm} onChange={setConfirm}
                 autoComplete="new-password" />
             )}
 
             {mode === 'login' && (
               <div className="login-forgot">
-                <button type="button" onClick={handleForgotPassword}>שכחתי סיסמה?</button>
+                <button type="button" onClick={handleForgotPassword}>{t.login.forgotPassword}</button>
               </div>
             )}
 
             <button type="submit" className="login-submit-btn" disabled={loading}>
               <span className="material-symbols-outlined">{mode === 'login' ? 'login' : 'person_add'}</span>
-              {loading ? 'טוען...' : mode === 'login' ? 'כניסה' : 'הרשמה'}
+              {loading ? t.common.loading : mode === 'login' ? t.login.submitSignIn : t.login.submitSignUp}
             </button>
           </form>
         </div>

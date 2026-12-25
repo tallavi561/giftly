@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import type { Contact } from '../types/index.js';
+import { useTexts } from '../i18n/index.js';
 
 const logger = new Logger('GroupDetailPage');
 
@@ -12,10 +13,9 @@ interface MemberRow {
   user_profiles: { display_name: string; nickname: string } | null;
 }
 
-const STATUS_LABEL: Record<MemberRow['status'], string> = { MEMBER: 'חבר', INVITED: 'ממתין לאישור', DECLINED: 'דחה' };
-
 // Group detail — spec §9.2 in Specs/Front/FRONTEND_SPEC2.md.
 export default function GroupDetailPage() {
+  const t = useTexts();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [group, setGroup] = useState<GroupDetail | null>(null);
@@ -62,7 +62,7 @@ export default function GroupDetailPage() {
       const link = await api.groups.inviteLink(id);
       const url = `${window.location.origin}/join/${link.token}`;
       await navigator.clipboard.writeText(url);
-      alert('קישור ההזמנה הועתק');
+      alert(t.groups.linkCopied);
     } catch (err) {
       alert((err as Error).message);
     } finally {
@@ -70,8 +70,8 @@ export default function GroupDetailPage() {
     }
   }
 
-  if (loading) return <div className="loading">טוען...</div>;
-  if (!group) return <div className="empty-state"><span className="material-symbols-outlined">error</span>קבוצה לא נמצאה</div>;
+  if (loading) return <div className="loading">{t.common.loading}</div>;
+  if (!group) return <div className="empty-state"><span className="material-symbols-outlined">error</span>{t.groups.notFound}</div>;
 
   const memberUserIds = new Set(members.map(m => m.user_id));
   const linkedInvitableContacts = contacts.filter(c => c.linked_user_id && !memberUserIds.has(c.linked_user_id));
@@ -81,25 +81,25 @@ export default function GroupDetailPage() {
   return (
     <>
       <div className="contact-page-header">
-        <button className="icon-btn" onClick={() => navigate(-1)} title="חזרה">
+        <button className="icon-btn" onClick={() => navigate(-1)} title={t.common.back}>
           <span className="material-symbols-outlined">chevron_right</span>
         </button>
       </div>
 
       <div className="page-heading" style={{ marginBottom: 0 }}>
         <h1>{group.name}</h1>
-        <p>{visibleMembers.length} חברים</p>
+        <p>{t.groups.memberCount(visibleMembers.length)}</p>
       </div>
 
       {isOwner && (
         <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
           <button className="btn-filled" onClick={openInvite}>
             <span className="material-symbols-outlined" style={{ fontSize: 16 }}>person_add</span>
-            הזמן איש קשר
+            {t.groups.inviteContact}
           </button>
           <button className="btn-tonal" onClick={copyInviteLink} disabled={copying}>
             <span className="material-symbols-outlined" style={{ fontSize: 16 }}>link</span>
-            {copying ? '...' : 'העתק קישור הזמנה'}
+            {copying ? '...' : t.groups.copyLink}
           </button>
         </div>
       )}
@@ -111,9 +111,9 @@ export default function GroupDetailPage() {
               <div className="contact-list-avatar" style={{ background: 'var(--secondary-container)', color: 'var(--on-secondary-container)' }}>
                 {(m.user_profiles?.display_name ?? '?').trim().charAt(0)}
               </div>
-              <h3 className="contact-list-name">{m.user_profiles?.display_name ?? 'משתמש'}</h3>
+              <h3 className="contact-list-name">{m.user_profiles?.display_name ?? t.common.user}</h3>
             </div>
-            <span className="contact-list-badge">{STATUS_LABEL[m.status]}</span>
+            <span className="contact-list-badge">{t.groups.status[m.status]}</span>
           </div>
         ))}
       </div>
@@ -123,11 +123,11 @@ export default function GroupDetailPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <h3>
               <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginLeft: 8, fontSize: 22 }}>person_add</span>
-              הזמנת איש קשר
+              {t.groups.inviteTitle}
             </h3>
             {linkedInvitableContacts.length === 0 ? (
               <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
-                רק אנשי קשר עם פרופיל מקושר ניתן להזמין לקבוצה — ואין לך כאלה עדיין (או שכולם כבר בקבוצה).
+                {t.groups.nobodyToInvite}
               </p>
             ) : (
               <div className="search-results-list">
@@ -140,7 +140,7 @@ export default function GroupDetailPage() {
               </div>
             )}
             <div className="form-row-btns">
-              <button type="button" className="btn-surface" onClick={() => setShowInvite(false)}>סגור</button>
+              <button type="button" className="btn-surface" onClick={() => setShowInvite(false)}>{t.common.close}</button>
             </div>
           </div>
         </div>

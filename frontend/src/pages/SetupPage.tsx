@@ -9,37 +9,20 @@ import { useAuth } from '../context/AuthContext.js';
 import LocationBirthFields from '../components/LocationBirthFields.js';
 import InterestPicker from '../components/InterestPicker.js';
 import AvatarPicker, { type AvatarMode } from '../components/AvatarPicker.js';
+import { useTexts } from '../i18n/index.js';
 
 const logger = new Logger('SetupPage');
 
 const PRIVACY_OPTIONS = [
-  {
-    value: 'public',
-    icon: 'public',
-    label: 'ציבורי',
-    desc: 'כולם יכולים למצוא ולשמור אותך',
-  },
-  {
-    value: 'approval',
-    icon: 'group',
-    label: 'מחייב אישור (מומלץ)',
-    desc: 'כל בקשה מחייבת את אישורך',
-  },
-  {
-    value: 'password',
-    icon: 'lock',
-    label: 'מוגן סיסמה',
-    desc: 'רק מי שיודע את הסיסמה יוכל לשמור אותך',
-  },
-];
+  { value: 'public', icon: 'public' },
+  { value: 'approval', icon: 'group' },
+  { value: 'password', icon: 'lock' },
+] as const;
 
-const GENDER_OPTIONS = [
-  { value: 'female', label: 'אישה' },
-  { value: 'male',   label: 'גבר' },
-  { value: 'other',  label: 'אחר' },
-];
+const GENDER_OPTIONS = ['female', 'male', 'other'] as const;
 
 export default function SetupPage() {
+  const t = useTexts();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [form, setForm] = useState({
@@ -49,6 +32,7 @@ export default function SetupPage() {
     avatar_mode: 'illustrated' as AvatarMode, avatar_url: null as string | null,
   });
   const [error, setError] = useState('');
+  const [welcome, welcomeBrand] = t.setup.welcome(BRAND_NAME);
   const [loading, setLoading] = useState(false);
 
   function setField(field: string, value: string) {
@@ -59,8 +43,8 @@ export default function SetupPage() {
     e.preventDefault();
     setError('');
     if (form.privacy_level === 'password') {
-      if (!form.privacy_password) { setError('יש להגדיר קוד גישה'); return; }
-      if (form.privacy_password !== form.privacy_password_confirm) { setError('קודי הגישה אינם תואמים'); return; }
+      if (!form.privacy_password) { setError(t.setup.accessCodeMissing); return; }
+      if (form.privacy_password !== form.privacy_password_confirm) { setError(t.setup.accessCodeMismatch); return; }
     }
     setLoading(true);
     try {
@@ -91,19 +75,19 @@ export default function SetupPage() {
     <div className="setup-root">
       <div className="setup-card">
         <div className="setup-card-header">
-          <h1>ברוכים הבאים <span style={{ whiteSpace: 'nowrap' }}>ל-{BRAND_NAME}</span></h1>
-          <p>בואו נכיר אתכם קצת יותר כדי שנוכל להציע את המתנות המושלמות.</p>
+          <h1>{welcome} <span style={{ whiteSpace: 'nowrap' }}>{welcomeBrand}</span></h1>
+          <p>{t.setup.intro}</p>
         </div>
 
         <div className="setup-card-body">
           <form onSubmit={handleSubmit} className="fields-stack">
 
             <section className="setup-section">
-              <h2 className="setup-section-title accent">תמונת פרופיל</h2>
+              <h2 className="setup-section-title accent">{t.setup.photoSection}</h2>
               <AvatarPicker
                 mode={form.avatar_mode}
                 url={form.avatar_url}
-                name={form.display_name || 'א'}
+                name={form.display_name || t.avatar.placeholderName}
                 gender={form.gender}
                 birthDate={form.birth_date}
                 uploadPathPrefix={`${user?.id}/self`}
@@ -112,19 +96,19 @@ export default function SetupPage() {
             </section>
 
             <section className="setup-section">
-              <h2 className="setup-section-title">פרטים בסיסיים</h2>
+              <h2 className="setup-section-title">{t.setup.basicsSection}</h2>
               <div className="fields-row">
                 <div className="field">
-                  <label>שם מלא *</label>
+                  <label>{t.setup.fullName}</label>
                   <input
-                    placeholder="לדוגמה: ישראל ישראלי"
+                    placeholder={t.setup.fullNamePlaceholder}
                     value={form.display_name}
                     onChange={e => setField('display_name', e.target.value)}
                     required
                   />
                 </div>
                 <div className="field">
-                  <label>כינוי ייחודי *</label>
+                  <label>{t.setup.nickname}</label>
                   <input
                     placeholder="@username"
                     value={form.nickname}
@@ -135,16 +119,16 @@ export default function SetupPage() {
               </div>
 
               <div className="field">
-                <label>מגדר</label>
+                <label>{t.fields.gender}</label>
                 <div className="gender-pills">
-                  {GENDER_OPTIONS.map(g => (
+                  {GENDER_OPTIONS.map(option => (
                     <button
-                      key={g.value}
+                      key={option}
                       type="button"
-                      className={`gender-pill${form.gender === g.value ? ' selected' : ''}`}
-                      onClick={() => setField('gender', form.gender === g.value ? '' : g.value)}
+                      className={`gender-pill${form.gender === option ? ' selected' : ''}`}
+                      onClick={() => setField('gender', form.gender === option ? '' : option)}
                     >
-                      {g.label}
+                      {t.gender[option]}
                     </button>
                   ))}
                 </div>
@@ -152,7 +136,7 @@ export default function SetupPage() {
             </section>
 
             <section className="setup-section">
-              <h2 className="setup-section-title">מיקום ותקציר</h2>
+              <h2 className="setup-section-title">{t.setup.locationSection}</h2>
               <LocationBirthFields
                 birth_date={form.birth_date}
                 city={form.city}
@@ -160,9 +144,9 @@ export default function SetupPage() {
                 onChange={setField}
               />
               <div className="field">
-                <label>קצת עליי (Bio)</label>
+                <label>{t.fields.bio}</label>
                 <textarea
-                  placeholder="ספר/י לנו על עצמך..."
+                  placeholder={t.setup.bioPlaceholder}
                   value={form.bio}
                   onChange={e => setField('bio', e.target.value)}
                   rows={3}
@@ -173,9 +157,9 @@ export default function SetupPage() {
             <section className="setup-section">
               <h2 className="setup-section-title accent">
                 <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--heritage-gold)' }}>auto_awesome</span>
-                תחומי עניין
+                {t.setup.interestsSection}
               </h2>
-              <p className="setup-section-hint">נוסיף תחומי עניין כדי שה-AI שלנו יוכל להציע מתנות מדויקות יותר.</p>
+              <p className="setup-section-hint">{t.setup.interestsHint}</p>
               <InterestPicker
                 value={form.interests}
                 onChange={tags => setForm(f => ({ ...f, interests: tags }))}
@@ -185,7 +169,7 @@ export default function SetupPage() {
             <section className="setup-section privacy-box">
               <h2 className="setup-section-title">
                 <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--outline)' }}>lock</span>
-                הגדרות פרטיות פרופיל
+                {t.setup.privacySection}
               </h2>
               <div className="privacy-selector">
                 {PRIVACY_OPTIONS.map(opt => (
@@ -199,9 +183,9 @@ export default function SetupPage() {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                         <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--on-surface-variant)' }}>{opt.icon}</span>
-                        <strong>{opt.label}</strong>
+                        <strong>{t.setup.privacyOptions[opt.value].label}</strong>
                       </div>
-                      <span>{opt.desc}</span>
+                      <span>{t.setup.privacyOptions[opt.value].description}</span>
                     </div>
                   </label>
                 ))}
@@ -210,12 +194,12 @@ export default function SetupPage() {
               {form.privacy_level === 'password' && (
                 <div className="fields-row" style={{ marginTop: 12 }}>
                   <div className="field">
-                    <label>קוד גישה</label>
-                    <input type="password" placeholder="הגדר קוד" value={form.privacy_password} onChange={e => setField('privacy_password', e.target.value)} required />
+                    <label>{t.setup.accessCode}</label>
+                    <input type="password" placeholder={t.setup.accessCodePlaceholder} value={form.privacy_password} onChange={e => setField('privacy_password', e.target.value)} required />
                   </div>
                   <div className="field">
-                    <label>אימות קוד</label>
-                    <input type="password" placeholder="חזור על הקוד" value={form.privacy_password_confirm} onChange={e => setField('privacy_password_confirm', e.target.value)} required />
+                    <label>{t.setup.accessCodeConfirm}</label>
+                    <input type="password" placeholder={t.setup.accessCodeConfirmPlaceholder} value={form.privacy_password_confirm} onChange={e => setField('privacy_password_confirm', e.target.value)} required />
                   </div>
                 </div>
               )}
@@ -225,7 +209,7 @@ export default function SetupPage() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button type="submit" className="btn-filled" disabled={loading} style={{ padding: '14px 32px', fontSize: '16px', borderRadius: 'var(--r-full)' }}>
-                {loading ? 'שומר...' : 'כניסה לאפליקציה'}
+                {loading ? t.common.saving : t.setup.submit}
                 {!loading && <span className="material-symbols-outlined" style={{ fontSize: 18, marginRight: 6 }}>arrow_back</span>}
               </button>
             </div>

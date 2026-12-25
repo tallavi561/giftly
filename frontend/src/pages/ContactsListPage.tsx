@@ -13,6 +13,8 @@ import DirectoryRow from '../components/DirectoryRow.js';
 import Avatar from '../components/Avatar.js';
 import SkeletonCards from '../components/SkeletonCards.js';
 import ContactProfileFields from '../components/ContactProfileFields.js';
+import { useTexts, formatDate, compareNames } from '../i18n/index.js';
+import { UNNAMED_CONTACT } from '../lib/storedHebrew.js';
 
 const logger = new Logger('ContactsListPage');
 
@@ -24,6 +26,7 @@ const PRIVACY_ICON: Record<string, string> = { public: 'public', approval: 'pan_
 // Pure browse/search/add list — no responsibility for "what's urgent now",
 // that lives on the Home page instead (spec §9(2) in the old FRONTEND_SPEC.md).
 export default function ContactsListPage() {
+  const t = useTexts();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -68,7 +71,7 @@ export default function ContactsListPage() {
     const sorted = [...contacts].sort((a, b) => {
       const nameA = (a.user_profile as any)?.display_name ?? a.name;
       const nameB = (b.user_profile as any)?.display_name ?? b.name;
-      return nameA.localeCompare(nameB, 'he');
+      return compareNames(nameA, nameB);
     });
     if (!nameFilter.trim()) return sorted;
     const q = nameFilter.trim().toLowerCase();
@@ -136,7 +139,7 @@ export default function ContactsListPage() {
         setShowForm(false);
         setForm(EMPTY_FORM);
         setLinkedUser(null);
-        alert(`בקשת מעקב נשלחה ל-${linkedUser!.display_name}. תקבל אישור לאחר שהם יאשרו.`);
+        alert(t.contacts.followRequestSent(linkedUser!.display_name));
         return;
       }
       logger.info('Contact created', { id: result.id });
@@ -151,7 +154,7 @@ export default function ContactsListPage() {
   }
 
   async function approveRequest(req: ContactRequest, reciprocate: boolean) {
-    await api.contactRequests.approve(req.id, req.requester_name ?? 'ללא שם', null, reciprocate);
+    await api.contactRequests.approve(req.id, req.requester_name ?? UNNAMED_CONTACT, null, reciprocate);
     setIncomingRequests(r => r.filter(x => x.id !== req.id));
     setReciprocatePrompt(null);
   }
@@ -175,7 +178,7 @@ export default function ContactsListPage() {
 
   const headerExtra = (
     <>
-      <button className="icon-btn" onClick={openHistory} title="היסטוריה">
+      <button className="icon-btn" onClick={openHistory} title={t.contacts.history}>
         <span className="material-symbols-outlined">history</span>
       </button>
     </>
@@ -189,19 +192,19 @@ export default function ContactsListPage() {
         <div className="requests-section">
           <p className="requests-title">
             <span className="material-symbols-outlined" style={{ color: 'var(--primary)', fontSize: 18 }}>notifications_active</span>
-            בקשות ממתינות לאישורך ({incomingRequests.length})
+            {t.contacts.incomingRequests(incomingRequests.length)}
           </p>
           {incomingRequests.map(r => (
             <div key={r.id} className="request-card">
               <div>
-                <p className="req-name">{(r as any).requester?.display_name ?? r.requester_name ?? 'משתמש'}</p>
-                <p className="req-sub">רוצה להוסיף אותך כאיש קשר</p>
+                <p className="req-name">{(r as any).requester?.display_name ?? r.requester_name ?? t.common.user}</p>
+                <p className="req-sub">{t.contacts.wantsToAddYou}</p>
               </div>
               <div className="request-actions">
-                <button className="btn-icon-sm approve" onClick={() => setReciprocatePrompt(r)} title="אשר">
+                <button className="btn-icon-sm approve" onClick={() => setReciprocatePrompt(r)} title={t.contacts.approve}>
                   <span className="material-symbols-outlined" style={{ fontSize: 16 }}>check</span>
                 </button>
-                <button className="btn-icon-sm reject" onClick={() => rejectRequest(r)} title="דחה">
+                <button className="btn-icon-sm reject" onClick={() => rejectRequest(r)} title={t.contacts.reject}>
                   <span className="material-symbols-outlined" style={{ fontSize: 16 }}>close</span>
                 </button>
               </div>
@@ -214,13 +217,13 @@ export default function ContactsListPage() {
         <div className="requests-section">
           <p className="requests-title">
             <span className="material-symbols-outlined" style={{ color: 'var(--outline)', fontSize: 18 }}>hourglass_empty</span>
-            בקשות שלחת — ממתינות לאישור
+            {t.contacts.outgoingRequests}
           </p>
           {pendingOut.map(r => (
             <div key={r.id} className="request-card pending-out">
               <div>
-                <p className="req-name">{r.target_profile?.display_name ?? 'משתמש'}</p>
-                <p className="req-sub">ממתין לאישור{r.target_profile?.nickname ? ` (@${r.target_profile.nickname})` : ''}</p>
+                <p className="req-name">{r.target_profile?.display_name ?? t.common.user}</p>
+                <p className="req-sub">{t.contacts.awaitingApproval(r.target_profile?.nickname)}</p>
               </div>
             </div>
           ))}
@@ -229,15 +232,15 @@ export default function ContactsListPage() {
 
       {/* Header */}
       <div className="page-heading" style={{ marginBottom: 0 }}>
-        <h1>אנשי הקשר שלי</h1>
-        <p>עיון, חיפוש והוספה של אנשי קשר</p>
+        <h1>{t.contacts.title}</h1>
+        <p>{t.contacts.intro}</p>
       </div>
 
       {contacts.length > 0 && (
         <div className="contact-search-wrap">
           <input
             className="contact-search-input"
-            placeholder="חפש איש קשר לפי שם..."
+            placeholder={t.contacts.filterPlaceholder}
             value={nameFilter}
             onChange={e => setNameFilter(e.target.value)}
           />
@@ -246,7 +249,7 @@ export default function ContactsListPage() {
       )}
 
       {/* Floating add-contact button */}
-      <button className="btn-fab" onClick={openForm} title="הוסף איש קשר">
+      <button className="btn-fab" onClick={openForm} title={t.contacts.add}>
         <span className="material-symbols-outlined">add</span>
       </button>
 
@@ -256,12 +259,12 @@ export default function ContactsListPage() {
       ) : contacts.length === 0 && !showForm ? (
         <div className="empty-state">
           <span className="material-symbols-outlined">people</span>
-          אין עדיין אנשי קשר. לחץ על "הוסף איש קשר" כדי להתחיל.
+          {t.contacts.empty}
         </div>
       ) : visibleContacts.length === 0 ? (
         <div className="empty-state">
           <span className="material-symbols-outlined">search_off</span>
-          לא נמצאו אנשי קשר בשם "{nameFilter}"
+          {t.contacts.noMatch(nameFilter)}
         </div>
       ) : (
         <div className="directory">
@@ -289,17 +292,17 @@ export default function ContactsListPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 360, textAlign: 'center' }}>
             <h3>
               <span className="material-symbols-outlined" style={{ color: 'var(--primary)', fontSize: 22 }}>diversity_3</span>
-              אישור בקשה
+              {t.contacts.approvalTitle}
             </h3>
             <p style={{ color: 'var(--on-surface-variant)', fontSize: 14, margin: '8px 0 20px' }}>
-              להוסיף גם את {(reciprocatePrompt as any).requester?.display_name ?? reciprocatePrompt.requester_name ?? 'המשתמש'} כאיש קשר שלך?
+              {t.contacts.addBackQuestion((reciprocatePrompt as any).requester?.display_name ?? reciprocatePrompt.requester_name)}
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <button className="login-submit-btn" onClick={() => approveRequest(reciprocatePrompt, true)} autoFocus>
-                כן, הוסף גם אותו/ה
+                {t.contacts.addBackYes}
               </button>
               <button className="btn-tonal" onClick={() => approveRequest(reciprocatePrompt, false)}>
-                לא, רק אשר את הבקשה
+                {t.contacts.addBackNo}
               </button>
             </div>
           </div>
@@ -311,19 +314,19 @@ export default function ContactsListPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <h3>
               <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginLeft: 8, fontSize: 22 }}>person_add</span>
-              איש קשר חדש
+              {t.contacts.newContact}
             </h3>
             <form onSubmit={createContact} className="fields-stack">
               {/* Search linked user */}
               {!linkedUser ? (
                 <div>
                   <p style={{ fontSize: 13, color: 'var(--on-surface-variant)', marginBottom: 8 }}>
-                    האם הבן אדם רשום ב-{BRAND_NAME}? חפש לפי כינוי או כתובת מייל מלאה:
+                    {t.contacts.searchHint(BRAND_NAME)}
                   </p>
                   <div className="search-bar">
                     <input
                       className="field"
-                      placeholder="כינוי או מייל מלא..."
+                      placeholder={t.contacts.searchPlaceholder}
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
@@ -343,53 +346,53 @@ export default function ContactsListPage() {
                     </div>
                   )}
                   {searchResults.length === 0 && searchQuery && !searching && (
-                    <p style={{ fontSize: 12, color: 'var(--outline)', marginTop: 6 }}>לא נמצא — ממלאים פרטים ידנית למטה</p>
+                    <p style={{ fontSize: 12, color: 'var(--outline)', marginTop: 6 }}>{t.contacts.notFound}</p>
                   )}
                 </div>
               ) : (
                 <>
                   <div className="linked-badge">
                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>{PRIVACY_ICON[linkedUser.privacy_level] ?? 'link'}</span>
-                    מקושר ל: <strong>{linkedUser.display_name}</strong> (@{linkedUser.nickname})
-                    <button type="button" className="remove-link" onClick={() => { setLinkedUser(null); setForm(EMPTY_FORM); setPendingPrivacy(null); }}>הסר</button>
+                    {t.contacts.linkedTo} <strong>{linkedUser.display_name}</strong> (@{linkedUser.nickname})
+                    <button type="button" className="remove-link" onClick={() => { setLinkedUser(null); setForm(EMPTY_FORM); setPendingPrivacy(null); }}>{t.contacts.removeLink}</button>
                   </div>
                   {pendingPrivacy === 'password' && (
                     <div className="privacy-gate">
-                      <p>🔑 משתמש זה מוגן — הזן את קוד הגישה שלו:</p>
-                      <input type="password" placeholder="קוד גישה" value={privacyPassword} onChange={e => setPrivacyPassword(e.target.value)} required />
+                      <p>{t.contacts.protectedUser}</p>
+                      <input type="password" placeholder={t.contacts.accessCodePlaceholder} value={privacyPassword} onChange={e => setPrivacyPassword(e.target.value)} required />
                     </div>
                   )}
                   <div className="field">
-                    <label>הערות אישיות (אופציונלי)</label>
-                    <textarea placeholder="הערות על הקשר..." value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2} />
+                    <label>{t.contacts.optionalNotes}</label>
+                    <textarea placeholder={t.contacts.notesPlaceholder} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2} />
                   </div>
                 </>
               )}
 
               {!linkedUser && (
                 <div className="field">
-                  <label>שם *</label>
-                  <input placeholder="שם מלא" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
+                  <label>{t.contacts.name}</label>
+                  <input placeholder={t.contacts.namePlaceholder} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
                 </div>
               )}
 
               <div className="field">
-                <label>קשר</label>
-                <input placeholder="חבר, הורה, קולגה..." value={form.relationship} onChange={e => setForm(f => ({ ...f, relationship: e.target.value }))} />
+                <label>{t.contacts.relationship}</label>
+                <input placeholder={t.contacts.relationshipPlaceholder} value={form.relationship} onChange={e => setForm(f => ({ ...f, relationship: e.target.value }))} />
               </div>
 
               {!linkedUser && (
                 <>
                   <div className="field">
-                    <label>תחומי עניין</label>
+                    <label>{t.contacts.interests}</label>
                     <InterestPicker value={form.interests} onChange={tags => setForm(f => ({ ...f, interests: tags }))} />
                   </div>
                   <div className="field">
-                    <label>תיאור חופשי</label>
-                    <textarea placeholder="מה אוהב, מה מעניין..." value={form.free_text} onChange={e => setForm(f => ({ ...f, free_text: e.target.value }))} rows={2} />
+                    <label>{t.contacts.description}</label>
+                    <textarea placeholder={t.contacts.descriptionPlaceholder} value={form.free_text} onChange={e => setForm(f => ({ ...f, free_text: e.target.value }))} rows={2} />
                   </div>
                   <div className="field">
-                    <label>מגדר</label>
+                    <label>{t.fields.gender}</label>
                     <GenderSelect value={form.gender} onChange={v => setForm(f => ({ ...f, gender: v }))} />
                   </div>
                   <LocationBirthFields
@@ -408,8 +411,8 @@ export default function ContactsListPage() {
               )}
 
               <div className="form-row-btns">
-                <button type="submit" className="btn-filled">שמור</button>
-                <button type="button" className="btn-surface" onClick={() => setShowForm(false)}>ביטול</button>
+                <button type="submit" className="btn-filled">{t.common.save}</button>
+                <button type="button" className="btn-surface" onClick={() => setShowForm(false)}>{t.common.cancel}</button>
               </div>
             </form>
           </div>
@@ -424,7 +427,7 @@ export default function ContactsListPage() {
             <div className="panel-header">
               <h2>
                 <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginLeft: 8 }}>history</span>
-                היסטוריית המלצות
+                {t.contacts.historyTitle}
               </h2>
               <button className="panel-close" onClick={() => setShowHistory(false)}>
                 <span className="material-symbols-outlined">close</span>
@@ -434,12 +437,12 @@ export default function ContactsListPage() {
               {historyLoading ? (
                 <div className="ai-loader">
                   <div className="ai-loader-dots"><span /><span /><span /></div>
-                  <p className="ai-loader-text">טוען...</p>
+                  <p className="ai-loader-text">{t.common.loading}</p>
                 </div>
               ) : history.length === 0 ? (
                 <div className="empty-state">
                   <span className="material-symbols-outlined">lightbulb</span>
-                  אין המלצות עדיין
+                  {t.contacts.noHistory}
                 </div>
               ) : (
                 history.map(r => (
@@ -449,7 +452,7 @@ export default function ContactsListPage() {
                       <span className="history-price">~{r.estimated_price} ₪</span>
                     </div>
                     <p className="history-title">{r.title}</p>
-                    <p className="history-date">{new Date(r.created_at).toLocaleDateString('he-IL')}</p>
+                    <p className="history-date">{formatDate(new Date(r.created_at))}</p>
                   </div>
                 ))
               )}

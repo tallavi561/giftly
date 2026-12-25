@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 - 2026-12-25
+
+- Groundwork for more languages: every text of the site moved into the Hebrew language folder
+  (`frontend/src/i18n`). The site looks and reads as before. Hebrew is still the only language.
+
 ## 1.2.1 - 2026-12-25
 
 - The salmon shapes are gone: violet and light blue carry the login page, home, contacts, calendar and
@@ -24,6 +29,10 @@
 
 - Cloud sessions report on issue 16 whether they work or rest, through a small hook (`status/report.mjs`,
   `.claude/settings.json`). Only the session id, the time and the state are written. No app change.
+
+## 1.1.1 - 2026-12-25
+
+- The design of 1.2.1 released on its own: violet and light blue instead of salmon, and the new site icon.
 
 ## 1.1.0 - 2026-12-25
 

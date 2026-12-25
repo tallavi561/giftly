@@ -2,8 +2,12 @@ import { useState, useEffect, type FormEvent } from 'react';
 import {
   getHebrewMonths, daysInHebrewMonth, currentHebrewYear, formatHebrewDate,
 } from '../lib/hebrewDate.js';
+import { useTexts } from '../i18n/index.js';
+import { EVENT_TYPES, eventTypeLabel } from '../lib/storedHebrew.js';
 
-const PRESET_TYPES = ['יום הולדת', 'יום נישואין', 'חג', 'סיום לימודים', 'אחר'];
+const PRESET_TYPES: string[] = [
+  EVENT_TYPES.birthday, EVENT_TYPES.anniversary, EVENT_TYPES.holiday, EVENT_TYPES.graduation, EVENT_TYPES.other,
+];
 
 export interface EventFormValues {
   type: string;
@@ -33,7 +37,8 @@ function nextBirthdayDate(birthDate: string): string {
 const HY = currentHebrewYear();
 
 export default function EventForm({ initial, birthDate, onSubmit, onCancel }: Props) {
-  const [type, setType]               = useState(initial?.type ?? 'יום הולדת');
+  const t = useTexts();
+  const [type, setType]               = useState<string>(initial?.type ?? EVENT_TYPES.birthday);
   const [customType, setCustomType]   = useState('');
   const [dateType, setDateType]       = useState<'gregorian' | 'hebrew'>(initial?.date_type ?? 'gregorian');
 
@@ -57,13 +62,13 @@ export default function EventForm({ initial, birthDate, onSubmit, onCancel }: Pr
 
   useEffect(() => {
     if (initial?.type && !PRESET_TYPES.includes(initial.type)) {
-      setType('אחר');
+      setType(EVENT_TYPES.other);
       setCustomType(initial.type);
     }
   }, []);
 
   useEffect(() => {
-    if (type === 'יום הולדת' && birthDate && !initial?.date) {
+    if (type === EVENT_TYPES.birthday && birthDate && !initial?.date) {
       setGregDate(nextBirthdayDate(birthDate));
     }
   }, [type, birthDate]);
@@ -73,7 +78,7 @@ export default function EventForm({ initial, birthDate, onSubmit, onCancel }: Pr
     if (hDay > maxHDay) setHDay(maxHDay);
   }, [hMonth]);
 
-  const isOther = type === 'אחר';
+  const isOther = type === EVENT_TYPES.other;
   const resolvedType = isOther ? customType.trim() : type;
 
   // The stored date string
@@ -98,41 +103,41 @@ export default function EventForm({ initial, birthDate, onSubmit, onCancel }: Pr
   return (
     <form className="fields-stack" onSubmit={handleSubmit}>
       <div className="field">
-        <label>סוג האירוע</label>
+        <label>{t.eventForm.type}</label>
         <select value={type} onChange={e => setType(e.target.value)}>
-          {PRESET_TYPES.map(t => <option key={t}>{t}</option>)}
+          {PRESET_TYPES.map(preset => <option key={preset} value={preset}>{eventTypeLabel(preset, t)}</option>)}
         </select>
       </div>
 
       {isOther && (
         <div className="field">
-          <label>תיאור האירוע</label>
-          <input placeholder="תאר את סוג האירוע..." value={customType} onChange={e => setCustomType(e.target.value)} required />
+          <label>{t.eventForm.customType}</label>
+          <input placeholder={t.eventForm.customTypePlaceholder} value={customType} onChange={e => setCustomType(e.target.value)} required />
         </div>
       )}
 
       {/* Calendar type toggle */}
       <div className="field">
-        <label>לוח שנה</label>
+        <label>{t.eventForm.calendar}</label>
         <div className="cpf-children-toggle">
           <button type="button" className={`cpf-toggle-btn${dateType === 'gregorian' ? ' active' : ''}`} onClick={() => setDateType('gregorian')}>
-            לועזי
+            {t.fields.gregorian}
           </button>
           <button type="button" className={`cpf-toggle-btn${dateType === 'hebrew' ? ' active' : ''}`} onClick={() => setDateType('hebrew')}>
-            עברי
+            {t.fields.hebrew}
           </button>
         </div>
       </div>
 
       {dateType === 'gregorian' ? (
         <div className="field">
-          <label>תאריך</label>
+          <label>{t.eventForm.date}</label>
           <input type="date" value={gregDate} onChange={e => setGregDate(e.target.value)} required />
         </div>
       ) : (
         <div className="fields-row">
           <div className="field">
-            <label>חודש עברי</label>
+            <label>{t.eventForm.hebrewMonth}</label>
             <select value={hMonth} onChange={e => setHMonth(Number(e.target.value))}>
               {hebrewMonths.map(m => (
                 <option key={m.num} value={m.num}>{m.name}</option>
@@ -140,7 +145,7 @@ export default function EventForm({ initial, birthDate, onSubmit, onCancel }: Pr
             </select>
           </div>
           <div className="field">
-            <label>יום</label>
+            <label>{t.fields.day}</label>
             <input
               type="number"
               min={1}
@@ -160,24 +165,24 @@ export default function EventForm({ initial, birthDate, onSubmit, onCancel }: Pr
       )}
 
       <label className="field-label">
-        כמה ימים לפני האירוע לשלוח לי תזכורת במייל?
+        {t.eventForm.reminderDays}
         <input type="number" value={reminderDays} min={1} onChange={e => setReminderDays(Math.max(1, Number(e.target.value)))} required />
       </label>
 
       <div className="fields-row">
         <div className="field">
-          <label>תקציב מינימום ₪</label>
+          <label>{t.eventForm.budgetMin}</label>
           <input type="number" placeholder="0" value={budgetMin} min={0} onChange={e => setBudgetMin(e.target.value)} />
         </div>
         <div className="field">
-          <label>תקציב מקסימום ₪</label>
+          <label>{t.eventForm.budgetMax}</label>
           <input type="number" placeholder="500" value={budgetMax} min={0} onChange={e => setBudgetMax(e.target.value)} />
         </div>
       </div>
 
       <div className="form-row-btns">
-        <button type="submit" className="btn-filled" disabled={loading}>{loading ? 'שומר...' : 'שמור'}</button>
-        <button type="button" className="btn-surface" onClick={onCancel}>ביטול</button>
+        <button type="submit" className="btn-filled" disabled={loading}>{loading ? t.common.saving : t.common.save}</button>
+        <button type="button" className="btn-surface" onClick={onCancel}>{t.common.cancel}</button>
       </div>
     </form>
   );

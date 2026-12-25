@@ -5,41 +5,37 @@ import { Logger } from '../lib/logger.js';
 import type { Contact, Event, UserProfile } from '../types/index.js';
 import EventForm, { type EventFormValues } from '../components/EventForm.js';
 import LocationBirthFields from '../components/LocationBirthFields.js';
-import InterestPicker, { INTEREST_LABELS } from '../components/InterestPicker.js';
+import InterestPicker from '../components/InterestPicker.js';
 import GenderSelect from '../components/GenderSelect.js';
 import { calcAge, formatLocation, nextEventOccurrence, daysUntil } from '../lib/utils.js';
 import ContactProfileFields from '../components/ContactProfileFields.js';
 import Avatar from '../components/Avatar.js';
 import AvatarPicker from '../components/AvatarPicker.js';
 import { useAuth } from '../context/AuthContext.js';
+import { useTexts, labelFor, formatDate, type Texts } from '../i18n/index.js';
+import { EVENT_TYPES, eventTypeLabel } from '../lib/storedHebrew.js';
 
 const logger = new Logger('ContactPage');
 
-const RELATIONSHIP_STATUS_HE: Record<string, string> = {
-  single: 'רווק/ה', married: 'נשוי/אה', divorced: 'גרוש/ה', widowed: 'אלמן/ה', cohabiting: 'ידועים בציבור',
-};
-const RELIGION_HE: Record<string, string> = {
-  jewish: 'יהודי/ה', muslim: 'מוסלמי/ת', christian: 'נוצרי/ת', druze: 'דרוזי/ת', secular: 'חילוני/ת', other: 'אחר',
-};
-
 const EVENT_ICONS: Record<string, string> = {
-  'יום הולדת': 'cake',
-  'יום נישואין': 'favorite',
-  'חג': 'celebration',
-  'סיום לימודים': 'school',
+  [EVENT_TYPES.birthday]: 'cake',
+  [EVENT_TYPES.anniversary]: 'favorite',
+  [EVENT_TYPES.holiday]: 'celebration',
+  [EVENT_TYPES.graduation]: 'school',
 };
 
 function eventIcon(type: string) {
   return EVENT_ICONS[type] ?? 'event';
 }
 
-function urgentBadgeText(days: number): string {
-  if (days === 0) return 'היום!';
-  if (days === 1) return 'מחר!';
-  return `בעוד ${days} ימים!`;
+function urgentBadgeText(days: number, t: Texts): string {
+  if (days === 0) return t.common.today;
+  if (days === 1) return t.common.tomorrow;
+  return t.contact.inDaysUrgent(days);
 }
 
 export default function ContactPage() {
+  const t = useTexts();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -131,7 +127,7 @@ export default function ContactPage() {
     setContact(prev => (prev ? { ...prev, avatar_mode: updated.avatar_mode, avatar_url: updated.avatar_url } : prev));
   }
 
-  if (!contact) return <div className="loading">טוען...</div>;
+  if (!contact) return <div className="loading">{t.common.loading}</div>;
 
   const linkedProfile = contact.user_profile as UserProfile | undefined;
   const displayName = linkedProfile?.display_name ?? contact.name;
@@ -154,13 +150,13 @@ export default function ContactPage() {
     <>
           {/* Page header */}
           <div className="contact-page-header">
-            <button className="icon-btn" onClick={() => navigate(-1)} title="חזרה">
+            <button className="icon-btn" onClick={() => navigate(-1)} title={t.common.back}>
               <span className="material-symbols-outlined">chevron_right</span>
             </button>
             <button
               className="icon-btn"
               onClick={() => setEditingContact(s => !s)}
-              title="עריכת פרטים"
+              title={t.contact.editDetails}
             >
               <span className="material-symbols-outlined">edit</span>
             </button>
@@ -179,7 +175,7 @@ export default function ContactPage() {
                       type="button"
                       className="profile-avatar-edit-btn"
                       onClick={() => setEditingAvatar(s => !s)}
-                      title="שינוי תמונה"
+                      title={t.contact.changePhoto}
                     >
                       <span className="material-symbols-outlined" style={{ fontSize: 15 }}>edit</span>
                     </button>
@@ -206,20 +202,20 @@ export default function ContactPage() {
                   {linkedProfile && (
                     <div className="profile-linked-badge">
                       <span className="material-symbols-outlined" style={{ fontSize: 16 }}>link</span>
-                      פרופיל מקושר: @{(linkedProfile as any).nickname}
+                      {t.contact.linkedProfile((linkedProfile as any).nickname)}
                     </div>
                   )}
                   <div className="meta-pills">
                     {gender && (
                       <span className="meta-pill">
                         <span className="material-symbols-outlined">wc</span>
-                        {gender === 'male' ? 'גבר' : gender === 'female' ? 'אישה' : 'אחר'}
+                        {t.gender[gender === 'male' || gender === 'female' ? gender : 'other']}
                       </span>
                     )}
                     {age !== null && (
                       <span className="meta-pill">
                         <span className="material-symbols-outlined">cake</span>
-                        גיל {age}
+                        {t.contact.age(age)}
                       </span>
                     )}
                     {location && (
@@ -231,19 +227,19 @@ export default function ContactPage() {
                     {contact.relationship_status && (
                       <span className="meta-pill">
                         <span className="material-symbols-outlined">favorite</span>
-                        {RELATIONSHIP_STATUS_HE[contact.relationship_status] ?? contact.relationship_status}
+                        {labelFor(t.relationshipStatus, contact.relationship_status)}
                       </span>
                     )}
                     {contact.has_children !== null && contact.has_children !== undefined && (
                       <span className="meta-pill">
                         <span className="material-symbols-outlined">family_restroom</span>
-                        {contact.has_children ? 'עם ילדים' : 'בלי ילדים'}
+                        {contact.has_children ? t.contact.withChildren : t.contact.withoutChildren}
                       </span>
                     )}
                     {contact.religion && (
                       <span className="meta-pill">
                         <span className="material-symbols-outlined">auto_stories</span>
-                        {RELIGION_HE[contact.religion] ?? contact.religion}
+                        {labelFor(t.religion, contact.religion)}
                       </span>
                     )}
                   </div>
@@ -252,37 +248,37 @@ export default function ContactPage() {
 
                   {displayInterests?.length > 0 && (
                     <div className="tags">
-                      {displayInterests.map(i => <span key={i} className="tag">{INTEREST_LABELS[i] ?? i}</span>)}
+                      {displayInterests.map(i => <span key={i} className="tag">{labelFor(t.interests, i)}</span>)}
                     </div>
                   )}
 
                   {contact.notes && (
                     <div className="notes-box">
                       <span className="material-symbols-outlined">sticky_note_2</span>
-                      <span><strong>הערה: </strong>{contact.notes}</span>
+                      <span><strong>{t.contact.note} </strong>{contact.notes}</span>
                     </div>
                   )}
                 </>
               ) : (
                 <form className="fields-stack" onSubmit={saveContact} style={{ marginTop: 12 }}>
-                  <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>עריכת פרטים</h3>
+                  <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>{t.contact.editDetails}</h3>
                   {!linkedProfile && (
-                    <div className="field"><label>שם</label><input value={contactForm.name} onChange={e => setContactForm(f => ({ ...f, name: e.target.value }))} required /></div>
+                    <div className="field"><label>{t.contact.name}</label><input value={contactForm.name} onChange={e => setContactForm(f => ({ ...f, name: e.target.value }))} required /></div>
                   )}
-                  <div className="field"><label>קשר</label><input placeholder="חבר, בן דוד..." value={contactForm.relationship} onChange={e => setContactForm(f => ({ ...f, relationship: e.target.value }))} /></div>
+                  <div className="field"><label>{t.contacts.relationship}</label><input placeholder={t.contact.relationshipPlaceholder} value={contactForm.relationship} onChange={e => setContactForm(f => ({ ...f, relationship: e.target.value }))} /></div>
                   {!linkedProfile && (
                     <>
-                      <div className="field"><label>תחומי עניין</label><InterestPicker value={contactForm.interests} onChange={tags => setContactForm(f => ({ ...f, interests: tags }))} /></div>
-                      <div className="field"><label>תיאור חופשי</label><textarea value={contactForm.free_text} onChange={e => setContactForm(f => ({ ...f, free_text: e.target.value }))} rows={2} /></div>
-                      <div className="field"><label>מגדר</label><GenderSelect value={contactForm.gender} onChange={v => setContactForm(f => ({ ...f, gender: v }))} /></div>
+                      <div className="field"><label>{t.contacts.interests}</label><InterestPicker value={contactForm.interests} onChange={tags => setContactForm(f => ({ ...f, interests: tags }))} /></div>
+                      <div className="field"><label>{t.contacts.description}</label><textarea value={contactForm.free_text} onChange={e => setContactForm(f => ({ ...f, free_text: e.target.value }))} rows={2} /></div>
+                      <div className="field"><label>{t.fields.gender}</label><GenderSelect value={contactForm.gender} onChange={v => setContactForm(f => ({ ...f, gender: v }))} /></div>
                       <LocationBirthFields birth_date={contactForm.birth_date} city={contactForm.city} country={contactForm.country} onChange={(field, value) => setContactForm(f => ({ ...f, [field]: value }))} />
                     </>
                   )}
                   <ContactProfileFields relationship_status={contactForm.relationship_status} has_children={contactForm.has_children} religion={contactForm.religion} onChange={(field, value) => setContactForm(f => ({ ...f, [field]: value }))} />
-                  <div className="field"><label>הערות אישיות</label><textarea value={contactForm.notes} onChange={e => setContactForm(f => ({ ...f, notes: e.target.value }))} rows={2} /></div>
+                  <div className="field"><label>{t.contact.personalNotes}</label><textarea value={contactForm.notes} onChange={e => setContactForm(f => ({ ...f, notes: e.target.value }))} rows={2} /></div>
                   <div className="form-row-btns">
-                    <button type="submit" className="btn-filled">שמור</button>
-                    <button type="button" className="btn-surface" onClick={() => setEditingContact(false)}>ביטול</button>
+                    <button type="submit" className="btn-filled">{t.common.save}</button>
+                    <button type="button" className="btn-surface" onClick={() => setEditingContact(false)}>{t.common.cancel}</button>
                   </div>
                 </form>
               )}
@@ -295,11 +291,11 @@ export default function ContactPage() {
                 <div className="section-actions" style={{ marginBottom: 16 }}>
                   <h2 style={{ fontSize: 18, fontWeight: 700 }}>
                     <span className="material-symbols-outlined" style={{ color: 'var(--primary)', fontSize: 20, marginLeft: 6 }}>event_upcoming</span>
-                    אירועים
+                    {t.contact.events}
                   </h2>
                   <button className="btn-ghost" onClick={() => setShowEventForm(s => !s)}>
                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add</span>
-                    אירוע חדש
+                    {t.contact.newEvent}
                   </button>
                 </div>
 
@@ -338,24 +334,24 @@ export default function ContactPage() {
                         >
                           <div className="event-type-badge">
                             <span className="material-symbols-outlined" style={{ fontSize: 14 }}>{eventIcon(ev.type)}</span>
-                            {soon && days !== null ? urgentBadgeText(days) : ev.type}
+                            {soon && days !== null ? urgentBadgeText(days, t) : eventTypeLabel(ev.type, t)}
                           </div>
-                          <div className="event-title">{ev.type}</div>
-                          <div className="event-date">{occurrence ? occurrence.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' }) : '—'}</div>
+                          <div className="event-title">{eventTypeLabel(ev.type, t)}</div>
+                          <div className="event-date">{occurrence ? formatDate(occurrence, { day: 'numeric', month: 'long' }) : '—'}</div>
                           {(ev.budget_min || ev.budget_max) && (
-                            <div className="event-budget">תקציב: {ev.budget_min ?? 0}–{ev.budget_max ?? '∞'} ₪</div>
+                            <div className="event-budget">{t.contact.budget(ev.budget_min ?? 0, ev.budget_max ?? '∞')}</div>
                           )}
                           <div className="event-footer">
                             {days !== null ? (
                               <div>
                                 <div className="event-days-count">{days}</div>
-                                <div className="event-days-unit">ימים נותרו</div>
+                                <div className="event-days-unit">{t.contact.daysLeft}</div>
                               </div>
                             ) : <span />}
                             <button
                               className="event-card-edit"
                               onClick={e => { e.stopPropagation(); setEditingEventId(ev.id); }}
-                              title="עריכה"
+                              title={t.contact.editEvent}
                             >
                               <span className="material-symbols-outlined" style={{ fontSize: 14 }}>edit</span>
                             </button>
@@ -369,7 +365,7 @@ export default function ContactPage() {
                 {events.length === 0 && !showEventForm && (
                   <div className="empty-state" style={{ padding: '24px 0' }}>
                     <span className="material-symbols-outlined">event</span>
-                    אין אירועים עדיין
+                    {t.contact.noEvents}
                   </div>
                 )}
               </section>
@@ -382,21 +378,21 @@ export default function ContactPage() {
                     <span className="material-symbols-outlined icon-fill" style={{ fontSize: 22 }}>auto_awesome</span>
                   </div>
                   <div style={{ flex: 1 }}>
-                    <h2>המלצות מתנה חכמות</h2>
+                    <h2>{t.contact.recommendationsTitle}</h2>
                     {hasBudgetFilter ? (
                       <div className="budget-filter-chip">
                         <span className="material-symbols-outlined" style={{ fontSize: 14 }}>filter_list</span>
-                        מסונן לפי תקציב: {budgetMin ?? 0}–{budgetMax ?? '∞'} ₪
+                        {t.contact.budgetFilter(budgetMin ?? 0, budgetMax ?? '∞')}
                         <button
                           className="budget-filter-clear"
                           onClick={() => setSelectedEvent(null)}
-                          title="הסר סינון"
+                          title={t.contact.removeFilter}
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: 14 }}>close</span>
                         </button>
                       </div>
                     ) : (
-                      <p>{events.length > 0 ? 'בחר אירוע כדי לחפש המלצות מתאימות' : 'הוסף אירוע כדי לקבל המלצות מתנה'}</p>
+                      <p>{events.length > 0 ? t.contact.chooseEventHint : t.contact.addEventHint}</p>
                     )}
                   </div>
                   <button
@@ -404,10 +400,10 @@ export default function ContactPage() {
                     style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}
                     onClick={() => navigate(`/contact/${id}/find-gift${selectedEvent ? `?event=${selectedEvent}` : ''}`)}
                     disabled={!selectedEvent}
-                    title={!selectedEvent ? 'בחר אירוע תחילה' : ''}
+                    title={!selectedEvent ? t.contact.chooseEventFirst : ''}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>search</span>
-                    חפש המלצות
+                    {t.contact.findRecommendations}
                   </button>
                 </div>
               </section>

@@ -8,20 +8,22 @@ import ProductMosaic from '../components/ProductMosaic.js';
 import Avatar from '../components/Avatar.js';
 import SkeletonCards from '../components/SkeletonCards.js';
 import { nextEventOccurrence, daysUntil } from '../lib/utils.js';
+import { useTexts, formatDate, type Texts } from '../i18n/index.js';
+import { eventTypeLabel } from '../lib/storedHebrew.js';
 
 const logger = new Logger('HomePage');
 
-function formatCountdown(days: number): string {
-  if (days === 0) return 'היום!';
-  if (days === 1) return 'מחר!';
-  return `בעוד ${days} ימים`;
+function formatCountdown(days: number, t: Texts): string {
+  if (days === 0) return t.common.today;
+  if (days === 1) return t.common.tomorrow;
+  return t.home.inDays(days);
 }
 
 // Deals are matched for "buy ahead of a future event" — months read better
 // than a raw day count once we're out that far (spec: FRONTEND_SPEC2.md §10).
-function formatDealTiming(days: number): string {
-  if (days >= 60) return `עוד ${Math.round(days / 30)} חודשים`;
-  return formatCountdown(days);
+function formatDealTiming(days: number, t: Texts): string {
+  if (days >= 60) return t.home.inMonths(Math.round(days / 30));
+  return formatCountdown(days, t);
 }
 
 interface SelfSuggestionSlim { id: string; rating: number | null; batch_id: string }
@@ -35,6 +37,7 @@ interface UpcomingItem { contact: Contact; eventId: string; type: string; days: 
 // it's a real feature from the original FRONTEND_SPEC.md §9(1) plan, not
 // something the mockup round removed.
 export default function HomePage() {
+  const t = useTexts();
   const navigate = useNavigate();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -86,7 +89,7 @@ export default function HomePage() {
   return (
     <>
       {/* The event card carries the visible heading; without one the page still needs a name */}
-      {(loading || !spotlight) && <h1 className="sr-only">האירועים הקרובים</h1>}
+      {(loading || !spotlight) && <h1 className="sr-only">{t.home.title}</h1>}
 
       {loading ? (
         <SkeletonCards hero />
@@ -94,8 +97,8 @@ export default function HomePage() {
         <div className="empty-state" style={{ marginTop: 20 }}>
           <span className="material-symbols-outlined">event_available</span>
           {contacts.length === 0
-            ? 'עדיין אין אנשי קשר — הוסף אנשי קשר ואירועים כדי לראות כאן מה קרוב.'
-            : 'אין אירועים קרובים כרגע.'}
+            ? t.home.noContacts
+            : t.home.noUpcoming}
         </div>
       ) : (
         <>
@@ -109,15 +112,15 @@ export default function HomePage() {
               >
                 <div className="hero-art">
                   <ProductMosaic items={deals.map(m => ({ src: m.deal.image_url, category: m.category_label }))} />
-                  <span className="hero-badge">{formatCountdown(spotlight.days)}</span>
+                  <span className="hero-badge">{formatCountdown(spotlight.days, t)}</span>
                 </div>
                 <div className="hero-text">
-                  <h1>{spotlight.type} ל{firstName}</h1>
+                  <h1>{t.events.titleFor(eventTypeLabel(spotlight.type, t), firstName)}</h1>
                   <p className="hero-when">
-                    {spotlight.occurrence.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}
+                    {formatDate(spotlight.occurrence, { weekday: 'long', day: 'numeric', month: 'long' })}
                   </p>
                 <button type="button" className="home-spotlight-btn">
-                  <span>חפש מתנות מותאמות</span>
+                  <span>{t.home.findGifts}</span>
                   <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
                 </button>
                 </div>
@@ -129,8 +132,8 @@ export default function HomePage() {
             <div className="home-suggestions-banner" onClick={() => navigate('/my-gifts')}>
               <span className="material-symbols-outlined icon-fill">auto_awesome</span>
               <div>
-                <strong>יש לך {unratedSuggestions} הצעות חדשות ב"הצעות בשבילי"</strong>
-                <p>דרג אותן כדי לעזור למנוע ההמלצות להכיר אותך טוב יותר</p>
+                <strong>{t.home.newSuggestions(unratedSuggestions)}</strong>
+                <p>{t.home.rateThem}</p>
               </div>
               <span className="material-symbols-outlined">chevron_left</span>
             </div>
@@ -140,9 +143,9 @@ export default function HomePage() {
             <>
               <div className="home-deals-header">
                 <h3>
-                  מבצעים שווים לאירועים קדימה
+                  {t.home.dealsTitle}
                 </h3>
-                <p>קונים עכשיו בזול ושומרים לאירועים עתידיים</p>
+                <p>{t.home.dealsIntro}</p>
               </div>
               <div className="home-deals-scroll">
                 {deals.map(m => {
@@ -154,7 +157,7 @@ export default function HomePage() {
                   const namesText = m.contacts.map(c => c.contact_name).join(', ');
                   const upcomingForContact = m.contacts.length === 1 ? upcomingByContact.get(m.contacts[0].contact_id) : undefined;
                   const forEventText = upcomingForContact
-                    ? `${upcomingForContact.type} ל${namesText} (${formatDealTiming(upcomingForContact.days)})`
+                    ? `${t.events.titleFor(eventTypeLabel(upcomingForContact.type, t), namesText)} (${formatDealTiming(upcomingForContact.days, t)})`
                     : namesText;
                   return (
                     <a key={m.deal.id} className="home-deal-card" href={m.deal.source_url} target="_blank" rel="noreferrer">
@@ -174,7 +177,7 @@ export default function HomePage() {
                         {m.deal.original_price != null && <span className="original-price">₪{m.deal.original_price}</span>}
                       </div>
                       <span className="home-deal-action-btn">
-                        לפרטים ורכישה
+                        {t.home.dealDetails}
                         <span className="material-symbols-outlined">arrow_back</span>
                       </span>
                     </a>
@@ -185,29 +188,29 @@ export default function HomePage() {
           )}
 
           <div className="home-section-title">
-            <h3>רעיונות מהירים</h3>
-            <span className="home-soon">בקרוב</span>
+            <h3>{t.home.quickIdeas}</h3>
+            <span className="home-soon">{t.home.soon}</span>
           </div>
           <div className="home-categories-row">
             <div className="home-cat-chip">
               <span className="material-symbols-outlined">card_giftcard</span>
-              מתנות פופולריות
+              {t.home.popularGifts}
             </div>
             <div className="home-cat-chip">
               <span className="material-symbols-outlined">local_cafe</span>
-              חוויות ובילויים
+              {t.home.experiences}
             </div>
             <div className="home-cat-chip">
               <span className="material-symbols-outlined">sell</span>
-              עד ₪150
+              {t.home.underPrice}
             </div>
           </div>
 
           {rest.length > 0 && (
             <>
               <div className="home-section-title">
-                <h3>בקרוב ביומן</h3>
-                <a onClick={() => navigate('/calendar')}>הצג הכל</a>
+                <h3>{t.home.comingUp}</h3>
+                <a onClick={() => navigate('/calendar')}>{t.home.showAll}</a>
               </div>
               <div className="home-upcoming-list">
                 {rest.map(item => {
@@ -228,11 +231,11 @@ export default function HomePage() {
                           />
                         </div>
                         <div className="home-event-item-info">
-                          <h4>{item.type} ל{name}</h4>
-                          <p>{item.occurrence.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}</p>
+                          <h4>{t.events.titleFor(eventTypeLabel(item.type, t), name)}</h4>
+                          <p>{formatDate(item.occurrence, { day: 'numeric', month: 'long' })}</p>
                         </div>
                       </div>
-                      <span className={`home-event-item-tag${item.days <= 7 ? ' soon' : ''}`}>{formatCountdown(item.days)}</span>
+                      <span className={`home-event-item-tag${item.days <= 7 ? ' soon' : ''}`}>{formatCountdown(item.days, t)}</span>
                     </div>
                   );
                 })}

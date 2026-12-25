@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { hebrewToGregorianInYear, formatHebrewDate } from '../lib/hebrewDate.js';
+import { useTexts, type Texts } from '../i18n/index.js';
+import { EVENT_TYPES, eventTypeLabel } from '../lib/storedHebrew.js';
 
 interface CalendarEvent {
   id: string;
@@ -14,22 +16,16 @@ interface CalendarEvent {
   year?: number | null;
 }
 
-const MONTH_NAMES = [
-  'ינואר','פברואר','מרץ','אפריל','מאי','יוני',
-  'יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'
-];
-
-const DAY_LABELS = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
-
-function eventIcon(type: string) {
+function eventIcon(type: string, t: Texts) {
+  const label = eventTypeLabel(type, t) || t.calendar.event;
   switch (type) {
-    case 'יום הולדת':   return { icon: 'cake',             color: 'var(--primary)',             label: 'יום הולדת' };
-    case 'יום נישואין': return { icon: 'favorite',         color: '#8a3f7d',               label: 'יום נישואין' };
-    case 'סיום לימודים':return { icon: 'menu_book',        color: '#1f7199',            label: 'סיום לימודים' };
-    case 'חג':          return { icon: 'star',             color: '#17607f',                   label: 'חג' };
-    case 'חנוכת בית':  return { icon: 'home',             color: '#256b2a',                   label: 'חנוכת בית' };
-    case 'קידום בעבודה':return { icon: 'workspace_premium',color: '#7b1fa2',                   label: 'קידום בעבודה' };
-    default:            return { icon: 'event',            color: 'var(--on-surface-variant)',  label: type || 'אירוע' };
+    case EVENT_TYPES.birthday:     return { icon: 'cake',              color: 'var(--primary)',            label };
+    case EVENT_TYPES.anniversary:  return { icon: 'favorite',          color: '#8a3f7d',                   label };
+    case EVENT_TYPES.graduation:   return { icon: 'menu_book',         color: '#1f7199',                   label };
+    case EVENT_TYPES.holiday:      return { icon: 'star',              color: '#17607f',                   label };
+    case EVENT_TYPES.housewarming: return { icon: 'home',              color: '#256b2a',                   label };
+    case EVENT_TYPES.promotion:    return { icon: 'workspace_premium', color: '#7b1fa2',                   label };
+    default:                       return { icon: 'event',             color: 'var(--on-surface-variant)', label };
   }
 }
 
@@ -55,6 +51,7 @@ function firstDayOfWeek(year: number, month: number) {
 }
 
 export default function CalendarPage() {
+  const t = useTexts();
   const navigate = useNavigate();
   const now = new Date();
   const [viewYear, setViewYear]   = useState(now.getFullYear());
@@ -66,12 +63,12 @@ export default function CalendarPage() {
   useEffect(() => {
     Promise.all([api.contacts.list(), api.events.list()]).then(([contacts, evts]) => {
       const contactMap: Record<string, string> = {};
-      contacts.forEach((c: any) => { contactMap[c.id] = c.name ?? c.display_name ?? 'איש קשר'; });
+      contacts.forEach((c: any) => { contactMap[c.id] = c.name ?? c.display_name ?? t.calendar.contact; });
       const mapped: CalendarEvent[] = evts.map((e: any) => ({
         id: e.id,
         contact_id: e.contact_id,
-        contact_name: contactMap[e.contact_id] ?? 'איש קשר',
-        event_type: e.type ?? 'אחר',
+        contact_name: contactMap[e.contact_id] ?? t.calendar.contact,
+        event_type: e.type ?? EVENT_TYPES.other,
         event_name: e.type ?? '',
         date: e.date ?? '',
         date_type: e.date_type ?? 'gregorian',
@@ -132,7 +129,7 @@ export default function CalendarPage() {
 
   // Format date for upcoming list
   function formatUpcomingDate(d: Date) {
-    return `${d.getDate()} ב${MONTH_NAMES[d.getMonth()]}`;
+    return t.calendar.dayOfMonth(d.getDate(), t.gregorianMonths[d.getMonth()]);
   }
 
   // Group upcoming by date string
@@ -149,7 +146,7 @@ export default function CalendarPage() {
       }
     });
     return groups;
-  }, [upcomingEvents]);
+  }, [upcomingEvents, t]);
 
   const isToday = (day: number) =>
     day === now.getDate() && viewMonth === now.getMonth() && viewYear === now.getFullYear();
@@ -159,12 +156,12 @@ export default function CalendarPage() {
       <div className="cal-main">
         {/* Header */}
         <div className="cal-header">
-          <h1>לוח שנה</h1>
+          <h1>{t.calendar.title}</h1>
           <div className="cal-month-nav">
             <button className="cal-nav-btn" onClick={prevMonth}>
               <span className="material-symbols-outlined">chevron_right</span>
             </button>
-            <span className="cal-month-label">{MONTH_NAMES[viewMonth]} {viewYear}</span>
+            <span className="cal-month-label">{t.gregorianMonths[viewMonth]} {viewYear}</span>
             <button className="cal-nav-btn" onClick={nextMonth}>
               <span className="material-symbols-outlined">chevron_left</span>
             </button>
@@ -178,7 +175,7 @@ export default function CalendarPage() {
             <div className="cal-card">
               {/* Day labels */}
               <div className="cal-grid cal-grid-labels">
-                {DAY_LABELS.map(l => (
+                {t.calendar.weekdays.map(l => (
                   <div key={l} className="cal-day-label">{l}</div>
                 ))}
               </div>
@@ -192,7 +189,7 @@ export default function CalendarPage() {
                   const dayEvents = eventsByDay[day] ?? [];
                   const active = selectedDay === day;
                   const today = isToday(day);
-                  const dotColor = dayEvents.length > 0 ? eventIcon(dayEvents[0].event_type).color : null;
+                  const dotColor = dayEvents.length > 0 ? eventIcon(dayEvents[0].event_type, t).color : null;
                   return (
                     <div
                       key={day}
@@ -213,16 +210,16 @@ export default function CalendarPage() {
               <div className="cal-selected-events">
                 <div className="cal-section-title">
                   <span className="material-symbols-outlined" style={{ color: 'var(--primary)' }}>event_note</span>
-                  <h2>אירועים ב-{selectedDay} ב{MONTH_NAMES[viewMonth]}</h2>
+                  <h2>{t.calendar.eventsOn(selectedDay, t.gregorianMonths[viewMonth])}</h2>
                 </div>
                 {loading ? (
                   <div className="ai-loader"><div className="ai-loader-dots"><span/><span/><span/></div></div>
                 ) : selectedEvents.length === 0 ? (
-                  <p className="cal-no-events">אין אירועים ביום זה</p>
+                  <p className="cal-no-events">{t.calendar.noEventsOnDay}</p>
                 ) : (
                   <div className="cal-event-cards">
                     {selectedEvents.map(ev => {
-                      const { icon, color, label } = eventIcon(ev.event_type);
+                      const { icon, color, label } = eventIcon(ev.event_type, t);
                       return (
                         <div key={ev.id} className="cal-event-card">
                           <div className="cal-event-icon-wrap" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
@@ -244,7 +241,7 @@ export default function CalendarPage() {
                             className="cal-goto-btn"
                             onClick={() => navigate(`/contact/${ev.contact_id}/find-gift?event=${ev.id}`)}
                           >
-                            מצא מתנה
+                            {t.calendar.findGift}
                           </button>
                         </div>
                       );
@@ -259,19 +256,19 @@ export default function CalendarPage() {
           <div className="cal-upcoming-section">
             <div className="cal-section-title">
               <span className="material-symbols-outlined" style={{ color: 'var(--primary)' }}>upcoming</span>
-              <h2>אירועים קרובים</h2>
+              <h2>{t.calendar.upcoming}</h2>
             </div>
             {loading ? (
               <div className="ai-loader"><div className="ai-loader-dots"><span/><span/><span/></div></div>
             ) : upcomingGrouped.length === 0 ? (
-              <p className="cal-no-events">אין אירועים קרובים</p>
+              <p className="cal-no-events">{t.calendar.noUpcoming}</p>
             ) : (
               <div className="cal-event-cards">
                 {upcomingGrouped.map((group, gi) => (
                   <div key={gi} className="cal-upcoming-group">
                     <span className="cal-upcoming-date">{group.label}</span>
                     {group.evts.map(ev => {
-                      const { icon, color, label } = eventIcon(ev.event_type);
+                      const { icon, color, label } = eventIcon(ev.event_type, t);
                       return (
                         <div key={ev.id} className="cal-event-card">
                           <div className="cal-event-icon-wrap" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
@@ -287,7 +284,7 @@ export default function CalendarPage() {
                             </div>
                           </div>
                           <button className="cal-goto-btn" onClick={() => navigate(`/contact/${ev.contact_id}/find-gift?event=${ev.id}`)}>
-                            מצא מתנה
+                            {t.calendar.findGift}
                           </button>
                         </div>
                       );

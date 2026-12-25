@@ -1,9 +1,8 @@
-import type { AuthErrorKind } from './authErrors.js';
+import type { AuthErrorKind } from '../../lib/authErrors.js';
 
-// Texts of the sign-in and new password screens, together so that they are easy
-// to move into the language files (plans/google-and-languages.md, phase 2).
+// Texts of the sign-in and new password screens.
 
-export const AUTH_ERROR_TEXTS: Record<AuthErrorKind, string> = {
+export const authErrors: Record<AuthErrorKind, string> = {
   cancelled: 'הכניסה עם Google בוטלה. אפשר לנסות שוב, או להיכנס עם מייל וסיסמה.',
   googleUnavailable: 'הכניסה עם Google לא זמינה כרגע. בינתיים אפשר להיכנס עם מייל וסיסמה.',
   googleEmailUnverified: 'כתובת המייל בחשבון Google עוד לא אומתה. יש לאמת אותה ב-Google ולנסות שוב, או להיכנס עם מייל וסיסמה.',
@@ -20,7 +19,18 @@ export const AUTH_ERROR_TEXTS: Record<AuthErrorKind, string> = {
   unknown: 'משהו השתבש והכניסה לא הושלמה. אפשר לנסות שוב.',
 };
 
-export const LOGIN_TEXTS = {
+export const login = {
+  signInTab: 'התחברות',
+  signUpTab: 'הרשמה',
+  email: 'דואר אלקטרוני',
+  emailPlaceholder: 'הכנס אימייל',
+  password: 'סיסמה',
+  passwordPlaceholder: 'הכנס סיסמה',
+  confirmPassword: 'אימות סיסמה',
+  confirmPasswordPlaceholder: 'חזור על הסיסמה',
+  forgotPassword: 'שכחתי סיסמה?',
+  submitSignIn: 'כניסה',
+  submitSignUp: 'הרשמה',
   google: 'המשך עם Google',
   googleLoading: 'עוברים ל-Google...',
   orWithEmail: 'או עם מייל וסיסמה',
@@ -31,7 +41,7 @@ export const LOGIN_TEXTS = {
   resetSent: 'נשלח אליך מייל לאיפוס הסיסמה',
 };
 
-export const NEW_PASSWORD_TEXTS = {
+export const newPassword = {
   title: 'בחירת סיסמה חדשה',
   intro: 'אחרי השמירה נכנסים עם הסיסמה החדשה.',
   password: 'סיסמה חדשה',
@@ -57,4 +67,4 @@ export const NEW_PASSWORD_TEXTS = {
   backToLogin: 'חזרה למסך הכניסה',
 };
 
-export const PASSWORD_TOGGLE_TEXTS = { show: 'הצגת הסיסמה', hide: 'הסתרת הסיסמה' };
+export const passwordToggle = { show: 'הצגת הסיסמה', hide: 'הסתרת הסיסמה' };

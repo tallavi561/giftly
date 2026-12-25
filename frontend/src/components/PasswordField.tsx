@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PASSWORD_TOGGLE_TEXTS } from '../lib/authTexts.js';
+import { useTexts } from '../i18n/index.js';
 
 interface Props {
   id: string;
@@ -12,6 +12,7 @@ interface Props {
 
 /** A password input with a button that shows what was typed. */
 export default function PasswordField({ id, label, value, onChange, autoComplete, placeholder }: Props) {
+  const t = useTexts();
   const [visible, setVisible] = useState(false);
   return (
     <div className="form-field">
@@ -29,7 +30,7 @@ export default function PasswordField({ id, label, value, onChange, autoComplete
         <button
           type="button"
           className="eye-toggle"
-          aria-label={visible ? PASSWORD_TOGGLE_TEXTS.hide : PASSWORD_TOGGLE_TEXTS.show}
+          aria-label={visible ? t.passwordToggle.hide : t.passwordToggle.show}
           onClick={() => setVisible(v => !v)}
         >
           <span className="material-symbols-outlined">{visible ? 'visibility' : 'visibility_off'}</span>

@@ -3,6 +3,7 @@ import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import { useShellConfig } from '../components/AppShellLayout.js';
 import ProductImage from '../components/ProductImage.js';
+import { useTexts } from '../i18n/index.js';
 
 const logger = new Logger('MyGiftsPage');
 
@@ -21,11 +22,7 @@ interface SelfSuggestion {
 }
 
 type FeedbackReason = 'WRONG_CONCEPT' | 'WRONG_PRODUCT' | 'TOO_GENERIC';
-const REASON_LABELS: Record<FeedbackReason, string> = {
-  WRONG_CONCEPT: 'הכיוון לא מתאים לי',
-  WRONG_PRODUCT: 'הרעיון בסדר, המוצר הזה לא',
-  TOO_GENERIC: 'לא מספיק מיוחד',
-};
+const REASONS: FeedbackReason[] = ['WRONG_CONCEPT', 'WRONG_PRODUCT', 'TOO_GENERIC'];
 
 function StarRating({ value, big, onChange }: { value: number | null; big?: boolean; onChange: (r: number) => void }) {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -48,6 +45,7 @@ function StarRating({ value, big, onChange }: { value: number | null; big?: bool
 }
 
 function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolean; onRate: (id: string, r: number, reason?: FeedbackReason) => void }) {
+  const t = useTexts();
   // A rating of 3 or below requires a reason before it's sent (backend §7.1) —
   // hold the star click here and ask, rather than submitting immediately.
   const [pendingRating, setPendingRating] = useState<number | null>(null);
@@ -69,11 +67,11 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
       <ProductImage src={s.image_url} alt={s.title} category={s.category} />
       <div className="mg-feed-content">
         {s.rating === null ? (
-          <span className="mg-feed-badge">הצעה בשבילך</span>
+          <span className="mg-feed-badge">{t.myGifts.forYou}</span>
         ) : (
           <span className="mg-feed-badge rated">
             <span className="material-symbols-outlined" style={{ fontSize: 14 }}>check</span>
-            דורג
+            {t.myGifts.rated}
           </span>
         )}
         <h2 className="mg-feed-title">{s.title}</h2>
@@ -81,15 +79,15 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
         {s.category && <span className="mg-feed-category">{s.category}</span>}
 
         <div className="mg-feed-rating-area">
-          <p>{s.rating === null ? 'דרג את ההצעה' : `דירגת ב-${s.rating} כוכבים`}</p>
+          <p>{s.rating === null ? t.myGifts.rate : t.myGifts.youRated(s.rating)}</p>
           <StarRating value={pendingRating ?? s.rating} big onChange={handleStarClick} />
           {pendingRating !== null && (
             <div className="mg-feedback-reasons">
-              <p>מה בעיקר לא התאים?</p>
+              <p>{t.myGifts.whatMissed}</p>
               <div className="mg-feedback-reason-chips">
-                {(Object.keys(REASON_LABELS) as FeedbackReason[]).map(reason => (
+                {REASONS.map(reason => (
                   <button key={reason} type="button" className="mg-feedback-reason-chip" onClick={() => handleReasonPick(reason)}>
-                    {REASON_LABELS[reason]}
+                    {t.myGifts.reasons[reason]}
                   </button>
                 ))}
               </div>
@@ -98,7 +96,7 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
           {s.source_url ? (
             <a className="mg-feed-search" href={s.source_url} target="_blank" rel="noopener noreferrer">
               <span className="material-symbols-outlined" style={{ fontSize: 16 }}>open_in_new</span>
-              לצפייה במוצר
+              {t.feed.viewProduct}
             </a>
           ) : s.search_query && (
             <a
@@ -108,7 +106,7 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
               rel="noopener noreferrer"
             >
               <span className="material-symbols-outlined" style={{ fontSize: 16 }}>search</span>
-              חפש ב-Google
+              {t.feed.searchGoogle}
             </a>
           )}
         </div>
@@ -118,30 +116,33 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
 }
 
 function EndOfFeed({ onRefresh, refreshing }: { onRefresh: () => void; refreshing: boolean }) {
+  const t = useTexts();
   return (
     <section className="mg-feed-item mg-feed-end">
       <span className="material-symbols-outlined mg-feed-end-icon">check_circle</span>
-      <h2>ראית הכל!</h2>
-      <p>הצעות חדשות מתווספות מדי פעם על סמך הפרופיל שלך — בדוק שוב בקרוב.</p>
+      <h2>{t.myGifts.seenAll}</h2>
+      <p>{t.myGifts.moreLater}</p>
       <button className="btn-filled" onClick={onRefresh} disabled={refreshing}>
         <span className="material-symbols-outlined" style={{ fontSize: 18 }}>refresh</span>
-        {refreshing ? 'בודק...' : 'רענן'}
+        {refreshing ? t.myGifts.checking : t.myGifts.refresh}
       </button>
     </section>
   );
 }
 
 function EmptyState() {
+  const t = useTexts();
   return (
     <div className="mg-empty">
       <span className="material-symbols-outlined mg-empty-icon">card_giftcard</span>
-      <h2>כמעט שם...</h2>
-      <p>ה-AI שלנו עובד קשה כדי להכיר אותך טוב יותר. ברגע שנסיים לנתח את הפרופיל שלך, המלצות אישיות ומדויקות יופיעו כאן.</p>
+      <h2>{t.myGifts.emptyTitle}</h2>
+      <p>{t.myGifts.emptyText}</p>
     </div>
   );
 }
 
 export default function MyGiftsPage() {
+  const t = useTexts();
   const [suggestions, setSuggestions] = useState<SelfSuggestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -206,7 +207,7 @@ export default function MyGiftsPage() {
       {loading ? (
         <div className="ai-loader" style={{ paddingTop: 80 }}>
           <div className="ai-loader-dots"><span /><span /><span /></div>
-          <p className="ai-loader-text">טוען...</p>
+          <p className="ai-loader-text">{t.common.loading}</p>
         </div>
       ) : suggestions.length === 0 ? (
         <EmptyState />
@@ -235,7 +236,7 @@ export default function MyGiftsPage() {
                 className="mg-feed-nav-btn"
                 onClick={() => scrollToIndex(activeIndex - 1)}
                 disabled={activeIndex === 0}
-                title="הקודם"
+                title={t.myGifts.previous}
               >
                 <span className="material-symbols-outlined">keyboard_arrow_up</span>
               </button>
@@ -244,7 +245,7 @@ export default function MyGiftsPage() {
                 className="mg-feed-nav-btn"
                 onClick={() => scrollToIndex(activeIndex + 1)}
                 disabled={activeIndex === dotCount - 1}
-                title="הבא"
+                title={t.myGifts.next}
               >
                 <span className="material-symbols-outlined">keyboard_arrow_down</span>
               </button>
