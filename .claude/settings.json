@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/status/report.mjs\" tallavi561/giftly 16 --state-only", "timeout": 20 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/status/report.mjs\" tallavi561/giftly 16 --state-only", "timeout": 20 }] }
+    ]
+  }
+}
