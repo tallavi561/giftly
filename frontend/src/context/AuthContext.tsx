@@ -1,8 +1,9 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { Logger } from '../lib/logger.js';
-import { classifyAuthError, type AuthErrorKind } from '../lib/authErrors.js';
+import type { AuthErrorKind } from '../lib/authErrors.js';
 import { startGoogleSignIn } from '../lib/googleSignIn.js';
+import { saveNewPassword } from '../lib/newPassword.js';
 import { LOGIN_PATH, NEW_PASSWORD_PATH } from '../lib/returnPath.js';
 import { useSession, type SessionState } from './useSession.js';
 
@@ -59,22 +60,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return failure;
   };
   const updatePassword = async (password: string) => {
-    // Asked again at the last moment: another tab may have changed who is signed in.
-    const { data, error: sessionError } = await supabase.auth.getSession();
-    if (sessionError) return classifyAuthError(sessionError); // e.g. offline: the link stays usable
-    if (!session.recovery || data.session?.user.id !== session.user?.id) {
-      logger.warn('Password not updated: the signed-in user changed');
-      endRecovery();
-      return 'sessionExpired' as const;
-    }
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) {
-      logger.warn('Password update failed', { error: error.message });
-      return classifyAuthError(error);
-    }
-    logger.info('Password updated');
-    endRecovery();
-    return null;
+    const failure = session.recovery && session.user
+      ? await saveNewPassword(password, session.user.id, supabase.auth)
+      : 'sessionExpired';
+    if (failure) logger.warn('Password not updated', { reason: failure });
+    else logger.info('Password updated');
+    if (!failure || failure === 'sessionExpired') endRecovery();
+    return failure;
   };
 
   return (

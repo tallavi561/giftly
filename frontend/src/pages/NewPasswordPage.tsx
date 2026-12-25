@@ -9,11 +9,11 @@ import PasswordField from '../components/PasswordField.js';
 
 /** Where the "forgot password" email leads. */
 export default function NewPasswordPage() {
-  const { loading, recovery, user, recoveryOffline } = useAuth();
+  const { loading, recovery, recoveryOffline } = useAuth();
   const [saved, setSaved] = useState(false);
 
   if (loading) return <div className="loading">טוען...</div>;
-  if (saved && user) return <PasswordSaved />;
+  if (saved) return <PasswordSaved />;
   if (recovery) return <ChoosePassword onSaved={() => setSaved(true)} />;
   return recoveryOffline ? <Offline /> : <LinkExpired />;
 }
@@ -64,10 +64,12 @@ function ChoosePassword({ onSaved }: { onSaved: () => void }) {
 function PasswordSaved() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  // Signed out in another tab while the password was being saved.
+  const next = user ? readReturnPath(user.id) : LOGIN_PATH;
   return (
-    <Screen title={TEXTS.savedTitle} intro={TEXTS.savedIntro}>
-      <button type="button" className="login-submit-btn" onClick={() => navigate(readReturnPath(user?.id), { replace: true })}>
-        {TEXTS.continue}
+    <Screen title={TEXTS.savedTitle} intro={user ? TEXTS.savedIntro : TEXTS.savedSignedOutIntro}>
+      <button type="button" className="login-submit-btn" onClick={() => navigate(next, { replace: true })}>
+        {user ? TEXTS.continue : TEXTS.toLogin}
       </button>
     </Screen>
   );
