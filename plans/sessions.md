@@ -11,7 +11,7 @@
 | Violella · אהבה · ניהול | תכנון, תיאום, מיזוגים ושחרורים | `main-aqfn5a` | פעילה | ראו [owner-todo.md](owner-todo.md) | היא עצמה |
 | Violella · ברווזון · פרטיות | גרסה 1.0.4, שוחררה | `fix/profile-access` (מוזג) | פתוחה | — | היא עצמה |
 | Violella · ברווזון · כניסה עם Google | שלב 1 ב-[google-and-languages.md](google-and-languages.md), גרסה 1.2.0 | `feature/google-login` (מוזג) | מחכה לבדיקה חיה | בדיקה עם Google ו-Supabase אמיתיים, ואז שחרור | היא עצמה |
-| Violella · ברווזון · בחירת שפה | שלב 2 ב-[google-and-languages.md](google-and-languages.md), גרסאות 1.3.0 ו-1.3.1 | `feature/languages` | נפתחת | הכול | היא עצמה |
+| Violella · ברווזון · בחירת שפה | שלב 2 ב-[google-and-languages.md](google-and-languages.md), גרסאות 1.3.0 ו-1.3.1 | `feature/languages-english` | פעילה | 1.3.0 מוזגה. נשארה 1.3.1: אנגלית, כיוון המסך ובחירת השפה | היא עצמה |
 
 ## מחשב
 
