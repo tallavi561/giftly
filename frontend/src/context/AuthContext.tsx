@@ -60,7 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   const updatePassword = async (password: string) => {
     // Asked again at the last moment: another tab may have changed who is signed in.
-    const { data } = await supabase.auth.getSession();
+    const { data, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) return classifyAuthError(sessionError); // e.g. offline: the link stays usable
     if (!session.recovery || data.session?.user.id !== session.user?.id) {
       logger.warn('Password not updated: the signed-in user changed');
       endRecovery();

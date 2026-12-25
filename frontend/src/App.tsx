@@ -51,7 +51,10 @@ function SetupGuard({ children }: { children: ReactNode }) {
         forgetReturnPath(); // signed in and set up: arrived
         setStatus('has-profile');
       })
-      .catch(err => setStatus(err instanceof ApiError && err.status === 404 ? 'no-profile' : 'error'));
+      .catch(err => {
+        if (left) return;
+        setStatus(err instanceof ApiError && err.status === 404 ? 'no-profile' : 'error');
+      });
     return () => { left = true; };
   }, [user, loading]);
 
