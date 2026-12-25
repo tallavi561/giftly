@@ -1,6 +1,6 @@
 {
   "name": "   v-backend",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "nodemon --ext ts --exec tsx src/index.ts",
@@ -11,7 +11,8 @@
     "insert:gifts": "tsx scripts/insertManualGifts.ts",
     "backfill:deal-gender": "tsx scripts/backfillDealGender.ts",
     "backfill:dead-links": "tsx scripts/deactivateDeadDealLinks.ts",
-    "backfill:catalog-images": "tsx scripts/backfillCatalogImages.ts"
+    "backfill:catalog-images": "tsx scripts/backfillCatalogImages.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
@@ -29,6 +30,7 @@
     "@types/node-cron": "^3.0.11",
     "nodemon": "^3.1.7",
     "tsx": "^4.19.1",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^3.2.7"
   }
 }

@@ -44,10 +44,9 @@ export async function sendContactRequestEmail(opts: {
   toEmail: string;
   toName: string;
   requesterName: string;
-  requestId: string;
 }): Promise<void> {
-  const approveUrl = `${FRONTEND_URL}/approve-request?token=${opts.requestId}&action=approve`;
-  const rejectUrl  = `${FRONTEND_URL}/approve-request?token=${opts.requestId}&action=reject`;
+  // The link only opens the app: approving requires the recipient to be signed in.
+  const requestsUrl = `${FRONTEND_URL}/contacts`;
 
   const html = `
 <!DOCTYPE html>
@@ -68,24 +67,11 @@ export async function sendContactRequestEmail(opts: {
       אך לא יוכלו לערוך אותו.
     </p>
 
-    <table cellpadding="0" cellspacing="0" border="0">
-      <tr>
-        <td style="padding-left: 8px;">
-          <a href="${approveUrl}"
-             style="display: inline-block; background: #4f46e5; color: #fff; text-decoration: none;
-                    padding: 12px 28px; border-radius: 8px; font-size: 1rem; font-weight: 600;">
-            ✅ אשר בקשה
-          </a>
-        </td>
-        <td>
-          <a href="${rejectUrl}"
-             style="display: inline-block; background: #f3f4f6; color: #374151; text-decoration: none;
-                    padding: 12px 28px; border-radius: 8px; font-size: 1rem;">
-            ❌ דחה בקשה
-          </a>
-        </td>
-      </tr>
-    </table>
+    <a href="${requestsUrl}"
+       style="display: inline-block; background: #4f46e5; color: #fff; text-decoration: none;
+              padding: 12px 28px; border-radius: 8px; font-size: 1rem; font-weight: 600;">
+      לצפייה בבקשה באפליקציה
+    </a>
 
     <p style="font-size: 0.8rem; color: #9ca3af; margin-top: 32px; margin-bottom: 0;">
       אם לא ציפית להודעה זו — פשוט התעלם ממנה. לא יקרה כלום אם לא תגיב.

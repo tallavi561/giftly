@@ -16,6 +16,8 @@ export interface UserProfile {
   updated_at: string;
 }
 
+export type ProfileSearchResult = Pick<UserProfile, 'user_id' | 'display_name' | 'nickname' | 'privacy_level'>;
+
 export interface ContactRequest {
   id: string;
   requester_id: string;

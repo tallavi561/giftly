@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { supabase, supabaseForUser } from '../lib/supabase.js';
+import { profileDirectory } from '../infrastructure/supabaseProfileDirectory.js';
 import { Logger } from '../lib/logger.js';
 import type { AuthRequest } from '../types/index.js';
 
@@ -19,18 +20,13 @@ router.get('/incoming', requireAuth, async (req: Request, res: Response) => {
     .order('created_at', { ascending: false });
   if (error) return void res.status(500).json({ error: error.message });
 
-  // שליפת פרטי המבקשים מ-user_profiles
-  const requesterIds = [...new Set((reqs ?? []).map((r: any) => r.requester_id))];
-  const profiles: Record<string, any> = {};
-  if (requesterIds.length > 0) {
-    const { data: profileData } = await supabase
-      .from('user_profiles')
-      .select('user_id, display_name, nickname, email')
-      .in('user_id', requesterIds);
-    (profileData ?? []).forEach((p: any) => { profiles[p.user_id] = p; });
+  try {
+    const names = await profileDirectory.findNames(reqs.map(r => r.requester_id));
+    res.json(reqs.map(r => ({ ...r, requester: names.get(r.requester_id) ?? null })));
+  } catch (err) {
+    logger.error('Load requester names failed', { error: (err as Error).message });
+    res.status(500).json({ error: (err as Error).message });
   }
-  const data = (reqs ?? []).map((r: any) => ({ ...r, requester: profiles[r.requester_id] ?? null }));
-  res.json(data);
 });
 
 // GET /api/contact-requests/outgoing — בקשות שאני שלחתי
@@ -39,11 +35,18 @@ router.get('/outgoing', requireAuth, async (req: Request, res: Response) => {
   const db = supabaseForUser(token);
   const { data, error } = await db
     .from('contact_requests')
-    .select('*, target_profile:user_profiles!contact_requests_target_user_id_fkey(display_name, nickname)')
+    .select('*')
     .eq('requester_id', user.id)
     .order('created_at', { ascending: false });
   if (error) return void res.status(500).json({ error: error.message });
-  res.json(data);
+
+  try {
+    const names = await profileDirectory.findNames(data.map(r => r.target_user_id));
+    res.json(data.map(r => ({ ...r, target_profile: names.get(r.target_user_id) ?? null })));
+  } catch (err) {
+    logger.error('Load target names failed', { error: (err as Error).message });
+    res.status(500).json({ error: (err as Error).message });
+  }
 });
 
 // POST /api/contact-requests/:id/approve — אישור בקשה + יצירת איש קשר עבור המבקש
@@ -82,7 +85,7 @@ router.post('/:id/approve', requireAuth, async (req: Request, res: Response) => 
       .eq('linked_user_id', reqRow.requester_id)
       .maybeSingle();
     if (!existingReciprocal) {
-      const { error: rce } = await db.from('contacts').insert({
+      const { error: rce } = await supabase.from('contacts').insert({
         owner_id: user.id,
         name: reqRow.requester_name || 'ללא שם',
         linked_user_id: reqRow.requester_id,
@@ -92,7 +95,9 @@ router.post('/:id/approve', requireAuth, async (req: Request, res: Response) => 
   }
 
   // עדכון סטטוס הבקשה
-  await db.from('contact_requests').update({ status: 'approved' }).eq('id', req.params.id);
+  const { error: se } = await supabase
+    .from('contact_requests').update({ status: 'approved' }).eq('id', req.params.id).eq('target_user_id', user.id);
+  if (se) logger.error('Close approved request failed', { error: se.message });
 
   logger.info('Request approved', { requestId: req.params.id, reciprocate });
   res.json({ ok: true });
@@ -100,9 +105,8 @@ router.post('/:id/approve', requireAuth, async (req: Request, res: Response) => 
 
 // POST /api/contact-requests/:id/reject
 router.post('/:id/reject', requireAuth, async (req: Request, res: Response) => {
-  const { user, token } = req as AuthRequest;
-  const db = supabaseForUser(token);
-  const { error } = await db
+  const { user } = req as AuthRequest;
+  const { error } = await supabase
     .from('contact_requests')
     .update({ status: 'rejected' })
     .eq('id', req.params.id)
@@ -110,69 +114,6 @@ router.post('/:id/reject', requireAuth, async (req: Request, res: Response) => {
   if (error) return void res.status(400).json({ error: error.message });
   logger.info('Request rejected', { requestId: req.params.id });
   res.status(204).send();
-});
-
-// GET /api/contact-requests/action?token=REQUEST_ID&action=approve|reject
-// endpoint ציבורי — מגיע מקישור במייל, ללא צורך ב-auth
-router.get('/action', async (req: Request, res: Response) => {
-  const { token, action } = req.query as { token?: string; action?: string };
-  if (!token || !['approve', 'reject'].includes(action ?? ''))
-    return void res.redirect(`${process.env.FRONTEND_URL ?? 'http://localhost:5173'}/approve-request?error=invalid`);
-
-  const { data: reqRow, error: re } = await supabase
-    .from('contact_requests')
-    .select('*')
-    .eq('id', token)
-    .eq('status', 'pending')
-    .single();
-
-  if (re || !reqRow)
-    return void res.redirect(`${process.env.FRONTEND_URL ?? 'http://localhost:5173'}/approve-request?error=notfound`);
-
-  if (action === 'approve') {
-    // יצירת איש קשר עבור המבקש
-    const { data: targetProfile } = await supabase
-      .from('user_profiles')
-      .select('display_name')
-      .eq('user_id', reqRow.target_user_id)
-      .single();
-
-    const { error: ce } = await supabase.from('contacts').insert({
-      owner_id: reqRow.requester_id,
-      name: targetProfile?.display_name ?? reqRow.requester_name ?? 'איש קשר',
-      linked_user_id: reqRow.target_user_id,
-    });
-
-    if (ce) {
-      logger.error('Create contact via email link failed', ce);
-      return void res.redirect(`${process.env.FRONTEND_URL ?? 'http://localhost:5173'}/approve-request?error=server`);
-    }
-
-    // הדדיות כברירת מחדל — אין כאן סשן אינטראקטיבי לשאול, אז מוסיפים אוטומטית
-    const { data: existingReciprocal } = await supabase
-      .from('contacts')
-      .select('id')
-      .eq('owner_id', reqRow.target_user_id)
-      .eq('linked_user_id', reqRow.requester_id)
-      .maybeSingle();
-    if (!existingReciprocal) {
-      const { error: rce } = await supabase.from('contacts').insert({
-        owner_id: reqRow.target_user_id,
-        name: reqRow.requester_name ?? 'איש קשר',
-        linked_user_id: reqRow.requester_id,
-      });
-      if (rce) logger.error('Create reciprocal contact via email link failed', rce);
-    }
-
-    await supabase.from('contact_requests').update({ status: 'approved' }).eq('id', token);
-    logger.info('Request approved via email link', { requestId: token });
-    return void res.redirect(`${process.env.FRONTEND_URL ?? 'http://localhost:5173'}/approve-request?result=approved`);
-  }
-
-  // action === 'reject'
-  await supabase.from('contact_requests').update({ status: 'rejected' }).eq('id', token);
-  logger.info('Request rejected via email link', { requestId: token });
-  return void res.redirect(`${process.env.FRONTEND_URL ?? 'http://localhost:5173'}/approve-request?result=rejected`);
 });
 
 export default router;

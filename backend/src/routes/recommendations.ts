@@ -9,6 +9,7 @@ import {
   matchToPromptCatalogExamples, loadEffectiveContext,
 } from '../services/contactRecommendationBatch.js';
 import { applyRatingFeedback } from '../services/catalogFeedback.js';
+import { profileDirectory } from '../infrastructure/supabaseProfileDirectory.js';
 import { Logger } from '../lib/logger.js';
 import type { AuthRequest, CatalogGift } from '../types/index.js';
 
@@ -68,7 +69,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
   if (ce || !contact) return void res.status(404).json({ error: 'Contact not found' });
   if (ee || !event) return void res.status(404).json({ error: 'Event not found' });
 
-  const ctx = await loadEffectiveContext(db, contact);
+  const ctx = await loadEffectiveContext(profileDirectory, contact);
   const excludeIds = await getExclusionSet(db, contact);
 
   const { tier1, tier2 } = await getProvenCandidates(db, {
@@ -155,7 +156,7 @@ router.post('/search-more', requireAuth, async (req: Request, res: Response) => 
   const { data: event } = await db.from('events').select('*').eq('id', firstRow.event_id).single();
   if (!event) return void res.status(404).json({ error: 'Event not found' });
 
-  const ctx = await loadEffectiveContext(db, contact);
+  const ctx = await loadEffectiveContext(profileDirectory, contact);
   const alreadyShownIds = new Set((shown ?? []).map(r => r.gift_id as string));
   const dedupExclude = await getExclusionSet(db, contact);
   const excludeIds = new Set([...alreadyShownIds, ...dedupExclude]);
@@ -193,7 +194,7 @@ router.patch('/:id/rate', requireAuth, async (req: Request, res: Response) => {
   if (fe || !rec) return void res.status(404).json({ error: 'Recommendation not found' });
 
   const { data: contact } = await db.from('contacts').select('*').eq('id', rec.contact_id).single();
-  const ctx = contact ? await loadEffectiveContext(db, contact) : null;
+  const ctx = contact ? await loadEffectiveContext(profileDirectory, contact) : null;
   const rating = fit === 'FIT' ? 5 : 2;
 
   await applyRatingFeedback(db, {
