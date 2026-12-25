@@ -104,7 +104,7 @@ export default function GroupsPage() {
         <div className="directory">
           {groups.map(g => (
             <DirectoryRow key={g.id} name={g.name} note={g.role === 'owner' ? 'הקמת' : 'חבר'} onClick={() => navigate(`/groups/${g.id}`)}>
-              <span className={`material-symbols-outlined directory-icon ${toneFor(g.id + g.name)}`}>groups</span>
+              <span aria-hidden="true" className={`material-symbols-outlined directory-icon ${toneFor(g.id + g.name)}`}>groups</span>
             </DirectoryRow>
           ))}
         </div>

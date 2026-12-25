@@ -118,7 +118,7 @@ export default function HomePage() {
                   </p>
                 <button type="button" className="home-spotlight-btn">
                   <span>חפש מתנות מותאמות</span>
-                  <span className="material-symbols-outlined">arrow_back</span>
+                  <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
                 </button>
                 </div>
               </section>

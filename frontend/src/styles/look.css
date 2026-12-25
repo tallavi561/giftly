@@ -69,6 +69,8 @@
 @keyframes rise { from { transform: translateY(14px); } }
 
 .nav { position: fixed; z-index: 51; top: 0; left: 50%; transform: translateX(-50%); height: 72px; width: 460px; display: flex; }
+/* Keeps the centred menu clear of the header buttons in narrow windows */
+@media (min-width: 861px) and (max-width: 920px) { .nav { width: 400px; } }
 .nav-item { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; white-space: nowrap; color: var(--on-surface-variant); transition: color 0.2s; }
 .nav-item:hover, .nav-item.active { color: var(--on-surface); }
 .nav-item.active { font-weight: 600; }
