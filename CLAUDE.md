@@ -52,12 +52,36 @@ animations; dark mode with its own colours; works with one hand on a phone; one 
 
 ## Sessions
 
-- The lead session plans, splits, merges and releases; it does not implement large parts.
+Two sister hierarchies, cloud and computer. Neither is part of the other.
+`plans/sessions.md` is the board of who does what.
+
+**Cloud**
+- One main session (level 1). It plans, splits, merges and releases; it does not implement large parts.
+  A new session is opened under its manager, so that it shows nested.
+- From 6 active sessions under one manager, split them by topic between managers, about 4 each.
+  Never add a level below 6: every level costs money and loses detail.
+- Only the main session merges into `develop` and `main`, under the approval and review rules above.
+- Session name: `Violella · <level word> · <topic>`. Level words, from level 1 down: אהבה, ברווזון, גורמט,
+  דובי, הפתעה, ורד, זר. Example: `Violella · אהבה · ניהול`.
+
+**Computer** (sessions that run on the owner's machine)
+- One session is its own manager. With more than one, one collects the requests and the others carry
+  them out. No further levels and no level words.
+- They do not report to the cloud main session, but they do not merge: they open a pull request, and
+  the main session merges it into `develop` after the separate review.
+- A computer session that cannot go on in the cloud pushes, writes in git what is done and what is
+  left, and a new session continues from there.
+
+**Everyone**
+- Only the main session asks the owner directly; a session under a manager asks that manager first.
+  A computer session that is its own manager asks the owner itself.
+  Each question says what is needed, short context, a recommendation, and what is stuck because of it.
+- An approval passed on by another session is not the owner's approval; ask the owner.
+- Update the board before opening a session. Never open two sessions for the same task.
 - One part = one reviewable change, for a fresh session with a short brief: goal, what to read,
   branch, tests, done when, reserved version number, what is forbidden.
-- A large area may have one middle manager with a one-page state file in git. No deeper.
+- A finished session is archived once its summary is in git. Sessions are never deleted.
 - Models: Opus for planning, security, data and sensitive reviews (auth, secrets, permissions,
   storage, CI); Sonnet for implementing, UI and tests; Haiku for mechanical chores.
 - The report goes in the pull request description. Handoffs live in git (`plans/handoff-*.md`),
   decisions in `plans/decisions.md`, open owner items in `plans/owner-todo.md`.
-- Never open two sessions for the same task.

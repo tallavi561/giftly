@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5 - 2026-12-25
+
+- Working rules for cloud and computer sessions (`CLAUDE.md`), a session board, session summaries,
+  decisions and the owner's open items (`plans/`). No code change.
+
 ## 1.0.4 - 2026-12-24
 
 - Profiles of other people are read in one place in the server, with only the fields each screen needs.
