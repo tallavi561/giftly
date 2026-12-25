@@ -3,21 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
+import { BRAND_NAME } from '../lib/brand.js';
 import type { Contact, ContactRequest, ProfileSearchResult, Recommendation } from '../types/index.js';
 import LocationBirthFields from '../components/LocationBirthFields.js';
 import InterestPicker from '../components/InterestPicker.js';
 import GenderSelect from '../components/GenderSelect.js';
 import { useShellConfig } from '../components/AppShellLayout.js';
+import DirectoryRow from '../components/DirectoryRow.js';
+import Avatar from '../components/Avatar.js';
+import SkeletonCards from '../components/SkeletonCards.js';
 import ContactProfileFields from '../components/ContactProfileFields.js';
 
 const logger = new Logger('ContactsListPage');
-
-// Colored-initial avatar palette for the contacts list (UX-UI/GEMINI/אנשי קשר 2.html)
-const AVATAR_PALETTE = [
-  { bg: 'var(--primary-fixed)', color: 'var(--primary)' },
-  { bg: 'var(--secondary-container)', color: 'var(--on-secondary-container)' },
-  { bg: '#e0f2fe', color: '#0284c7' },
-];
 
 const EMPTY_FORM = { name: '', relationship: '', interests: [] as string[], free_text: '', notes: '', gender: '', birth_date: '', city: '', country: '', relationship_status: '', has_children: '' as '' | 'true' | 'false', religion: '' };
 
@@ -232,7 +229,7 @@ export default function ContactsListPage() {
 
       {/* Header */}
       <div className="page-heading" style={{ marginBottom: 0 }}>
-        <h1 style={{ fontSize: 26 }}>אנשי הקשר שלי</h1>
+        <h1>אנשי הקשר שלי</h1>
         <p>עיון, חיפוש והוספה של אנשי קשר</p>
       </div>
 
@@ -255,7 +252,7 @@ export default function ContactsListPage() {
 
       {/* Contacts grid */}
       {loading ? (
-        <p style={{ color: 'var(--on-surface-variant)', marginTop: 32 }}>טוען...</p>
+        <SkeletonCards count={6} />
       ) : contacts.length === 0 && !showForm ? (
         <div className="empty-state">
           <span className="material-symbols-outlined">people</span>
@@ -267,20 +264,21 @@ export default function ContactsListPage() {
           לא נמצאו אנשי קשר בשם "{nameFilter}"
         </div>
       ) : (
-        <div className="contacts-list">
-          {visibleContacts.map((c, i) => {
+        <div className="directory">
+          {visibleContacts.map(c => {
             const name = (c.user_profile as any)?.display_name ?? c.name;
-            const palette = AVATAR_PALETTE[i % AVATAR_PALETTE.length];
+            const profile = c.user_profile;
             return (
-              <div key={c.id} className="contact-list-item" onClick={() => navigate(`/contact/${c.id}`)}>
-                <div className="contact-list-main">
-                  <div className="contact-list-avatar" style={{ background: palette.bg, color: palette.color }}>
-                    {name.trim().charAt(0)}
-                  </div>
-                  <h3 className="contact-list-name">{name}</h3>
-                </div>
-                {c.relationship && <span className="contact-list-badge">{c.relationship}</span>}
-              </div>
+              <DirectoryRow key={c.id} name={name} note={c.relationship} onClick={() => navigate(`/contact/${c.id}`)}>
+                <Avatar
+                  name={name}
+                  gender={profile?.gender ?? c.gender}
+                  birthDate={profile?.birth_date ?? c.birth_date}
+                  avatarMode={profile?.avatar_mode ?? c.avatar_mode}
+                  avatarUrl={profile?.avatar_url ?? c.avatar_url}
+                  size={84}
+                />
+              </DirectoryRow>
             );
           })}
         </div>
@@ -320,7 +318,7 @@ export default function ContactsListPage() {
               {!linkedUser ? (
                 <div>
                   <p style={{ fontSize: 13, color: 'var(--on-surface-variant)', marginBottom: 8 }}>
-                    האם הבן אדם רשום ב-Giftly? חפש לפי כינוי או כתובת מייל מלאה:
+                    האם הבן אדם רשום ב-{BRAND_NAME}? חפש לפי כינוי או כתובת מייל מלאה:
                   </p>
                   <div className="search-bar">
                     <input

@@ -24,9 +24,9 @@ const DAY_LABELS = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
 function eventIcon(type: string) {
   switch (type) {
     case 'יום הולדת':   return { icon: 'cake',             color: 'var(--primary)',             label: 'יום הולדת' };
-    case 'יום נישואין': return { icon: 'favorite',         color: 'var(--error)',               label: 'יום נישואין' };
-    case 'סיום לימודים':return { icon: 'menu_book',        color: 'var(--tertiary)',            label: 'סיום לימודים' };
-    case 'חג':          return { icon: 'star',             color: '#c8860a',                   label: 'חג' };
+    case 'יום נישואין': return { icon: 'favorite',         color: '#8a3f7d',               label: 'יום נישואין' };
+    case 'סיום לימודים':return { icon: 'menu_book',        color: '#1f7199',            label: 'סיום לימודים' };
+    case 'חג':          return { icon: 'star',             color: '#17607f',                   label: 'חג' };
     case 'חנוכת בית':  return { icon: 'home',             color: '#2e7d32',                   label: 'חנוכת בית' };
     case 'קידום בעבודה':return { icon: 'workspace_premium',color: '#7b1fa2',                   label: 'קידום בעבודה' };
     default:            return { icon: 'event',            color: 'var(--on-surface-variant)',  label: type || 'אירוע' };
@@ -197,7 +197,7 @@ export default function CalendarPage() {
                     <div
                       key={day}
                       className={`cal-cell cal-day${active ? ' cal-day-active' : ''}${today ? ' cal-day-today' : ''}`}
-                      style={dotColor && !today ? { background: `${dotColor}14` } : undefined}
+                      style={dotColor && !today ? { background: `color-mix(in srgb, ${dotColor} 22%, white)` } : undefined}
                       onClick={() => setSelectedDay(day)}
                     >
                       <span className="cal-day-num">{day}</span>
@@ -225,7 +225,7 @@ export default function CalendarPage() {
                       const { icon, color, label } = eventIcon(ev.event_type);
                       return (
                         <div key={ev.id} className="cal-event-card">
-                          <div className="cal-event-icon-wrap" style={{ background: `${color}1a` }}>
+                          <div className="cal-event-icon-wrap" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
                             <span
                               className="material-symbols-outlined"
                               style={{ color, fontVariationSettings: "'FILL' 1" }}
@@ -274,7 +274,7 @@ export default function CalendarPage() {
                       const { icon, color, label } = eventIcon(ev.event_type);
                       return (
                         <div key={ev.id} className="cal-event-card">
-                          <div className="cal-event-icon-wrap" style={{ background: `${color}1a` }}>
+                          <div className="cal-event-icon-wrap" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
                             <span className="material-symbols-outlined" style={{ color, fontVariationSettings: "'FILL' 1" }}>{icon}</span>
                           </div>
                           <div className="cal-event-info">

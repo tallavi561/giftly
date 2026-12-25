@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import { useShellConfig } from '../components/AppShellLayout.js';
-import { gradientForCategory } from '../lib/utils.js';
+import ProductImage from '../components/ProductImage.js';
 
 const logger = new Logger('MyGiftsPage');
 
@@ -27,33 +27,6 @@ const REASON_LABELS: Record<FeedbackReason, string> = {
   TOO_GENERIC: 'לא מספיק מיוחד',
 };
 
-function burstCelebration(container: HTMLElement) {
-  const colors = ['#D4AF37', '#5851DB', '#ffffff'];
-  const symbols = ['star', 'favorite', 'auto_awesome'];
-  for (let i = 0; i < 16; i++) {
-    const particle = document.createElement('span');
-    particle.className = 'material-symbols-outlined mg-particle';
-    particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    particle.style.color = colors[Math.floor(Math.random() * colors.length)];
-    particle.style.left = (35 + Math.random() * 30) + '%';
-    particle.style.bottom = '140px';
-    particle.style.fontSize = (20 + Math.random() * 20) + 'px';
-    particle.style.fontVariationSettings = "'FILL' 1";
-    const duration = 0.8 + Math.random() * 0.7;
-    const tx = (Math.random() * 200 - 100) + 'px';
-    const ty = -(100 + Math.random() * 180) + 'px';
-    particle.animate(
-      [
-        { transform: 'translate(0,0) scale(0.5)', opacity: 1 },
-        { transform: `translate(${tx}, ${ty}) scale(1.4) rotate(${Math.random() * 180}deg)`, opacity: 0 },
-      ],
-      { duration: duration * 1000, easing: 'ease-out', fill: 'forwards' },
-    );
-    container.appendChild(particle);
-    setTimeout(() => particle.remove(), duration * 1000);
-  }
-}
-
 function StarRating({ value, big, onChange }: { value: number | null; big?: boolean; onChange: (r: number) => void }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const display = hovered ?? value ?? 0;
@@ -75,15 +48,6 @@ function StarRating({ value, big, onChange }: { value: number | null; big?: bool
 }
 
 function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolean; onRate: (id: string, r: number, reason?: FeedbackReason) => void }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  // Bump on every activation so the title/description key changes below force
-  // a remount, replaying the reveal animation each time the card is scrolled to
-  // (CSS animations only auto-play once, at mount).
-  const [playKey, setPlayKey] = useState(0);
-  useEffect(() => {
-    if (isActive) setPlayKey(k => k + 1);
-  }, [isActive]);
-
   // A rating of 3 or below requires a reason before it's sent (backend §7.1) —
   // hold the star click here and ask, rather than submitting immediately.
   const [pendingRating, setPendingRating] = useState<number | null>(null);
@@ -92,7 +56,6 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
     if (r <= 3) { setPendingRating(r); return; }
     setPendingRating(null);
     onRate(s.id, r);
-    if (r === 5 && cardRef.current) burstCelebration(cardRef.current);
   }
 
   function handleReasonPick(reason: FeedbackReason) {
@@ -102,15 +65,8 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
   }
 
   return (
-    <section className="mg-feed-item" ref={cardRef}>
-      {s.image_url ? (
-        <img className="mg-feed-img" src={s.image_url} alt={s.title} />
-      ) : (
-        <div className="mg-feed-img mg-feed-placeholder" style={{ background: gradientForCategory(s.category) }}>
-          <span className="material-symbols-outlined">card_giftcard</span>
-        </div>
-      )}
-      <div className="mg-feed-scrim" />
+    <section className={`mg-feed-item${isActive ? ' active' : ''}`}>
+      <ProductImage src={s.image_url} alt={s.title} category={s.category} />
       <div className="mg-feed-content">
         {s.rating === null ? (
           <span className="mg-feed-badge">הצעה בשבילך</span>
@@ -120,10 +76,8 @@ function FeedCard({ s, isActive, onRate }: { s: SelfSuggestion; isActive: boolea
             דורג
           </span>
         )}
-        <div className="typing-container" key={`title-${playKey}`}>
-          <h2 className="mg-feed-title typing-text">{s.title}</h2>
-        </div>
-        {s.description && <p className="mg-feed-desc typing-desc" key={`desc-${playKey}`}>{s.description}</p>}
+        <h2 className="mg-feed-title">{s.title}</h2>
+        {s.description && <p className="mg-feed-desc">{s.description}</p>}
         {s.category && <span className="mg-feed-category">{s.category}</span>}
 
         <div className="mg-feed-rating-area">

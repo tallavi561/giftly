@@ -4,10 +4,11 @@ import { useAuth } from '../context/AuthContext.js';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import Avatar from './Avatar.js';
+import BrandLogo from './BrandLogo.js';
 
 interface NavItem { path: string; icon: string; label: string; }
 const NAV_ITEMS: NavItem[] = [
-  { path: '/',          icon: 'redeem',        label: 'בית' }, // placeholder icon until Giftly gets an official gift-icon logo
+  { path: '/',          icon: 'home',          label: 'בית' },
   { path: '/contacts',  icon: 'contacts',      label: 'אנשי קשר' },
   { path: '/calendar',  icon: 'calendar_today', label: 'לוח שנה' },
   { path: '/my-gifts',  icon: 'auto_awesome',  label: 'הצעות בשבילי' },
@@ -53,8 +54,10 @@ export default function AppShellLayout({ children }: Props) {
   function isActive(path: string | null) {
     if (!path) return false;
     if (path === '/') return location.pathname === '/';
+    if (path === '/contacts') return /^\/(contacts?|groups)(\/|$)/.test(location.pathname);
     return location.pathname.startsWith(path);
   }
+  const activeIndex = NAV_ITEMS.findIndex(item => isActive(item.path));
 
   return (
     <div className="app-shell">
@@ -71,7 +74,7 @@ export default function AppShellLayout({ children }: Props) {
             </button>
           </div>
           <div className="top-bar-brand">
-            <h1 className="top-bar-wordmark">Giftly</h1>
+            <button type="button" className="brand-home" onClick={() => navigate('/')}><BrandLogo /></button>
             <button className="top-bar-avatar-btn" onClick={() => navigate('/profile')} title="הפרופיל שלי">
               <Avatar
                 name={me?.display_name ?? '?'}
@@ -87,47 +90,35 @@ export default function AppShellLayout({ children }: Props) {
         </div>
       </header>
 
-      <div className="app-body">
-        {/* Side Nav (desktop) */}
-        <nav className="side-nav">
-          {NAV_ITEMS.map(item => (
-            <div
-              key={item.label}
-              className={`side-nav-item${isActive(item.path) ? ' active' : ''}`}
-              onClick={() => navigate(item.path)}
-              style={{ cursor: 'pointer' }}
-            >
-              <span className={`material-symbols-outlined${isActive(item.path) ? ' icon-fill' : ''}`}>
-                {item.icon}
-              </span>
-              {item.label}
-            </div>
-          ))}
-        </nav>
+      {/* One nav: in the header on desktop, a tab bar on phones */}
+      <nav className="nav" aria-label="ניווט ראשי">
+        <span
+          className="nav-marker"
+          style={{ transform: `translateX(${-100 * Math.max(activeIndex, 0)}%)`, opacity: activeIndex < 0 ? 0 : 1 }}
+        />
+        {NAV_ITEMS.map((item, i) => (
+          <button
+            key={item.label}
+            type="button"
+            className={`nav-item${i === activeIndex ? ' active' : ''}`}
+            aria-current={i === activeIndex ? 'page' : undefined}
+            onClick={() => navigate(item.path)}
+          >
+            <span className={`material-symbols-outlined${i === activeIndex ? ' icon-fill' : ''}`} aria-hidden="true">{item.icon}</span>
+            {item.label}
+          </button>
+        ))}
+      </nav>
 
+      <div className="app-body">
         {/* Page content */}
         <main className={`main-content${fullBleed ? ' full-bleed' : ''}`}>
           <ShellConfigContext.Provider value={setConfig}>
-            {children}
+            {/* No key here: remounting per path would re-run the profile check on every tab */}
+            <div className="page-enter">{children}</div>
           </ShellConfigContext.Provider>
         </main>
       </div>
-
-      {/* Mobile bottom nav */}
-      <nav className="mobile-nav">
-        {NAV_ITEMS.map(item => (
-          <div
-            key={item.label}
-            className={`mobile-nav-item${isActive(item.path) ? ' active' : ''}`}
-            onClick={() => item.path && navigate(item.path)}
-          >
-            <span className={`material-symbols-outlined${isActive(item.path) ? ' icon-fill' : ''}`}>
-              {item.icon}
-            </span>
-            {item.label}
-          </div>
-        ))}
-      </nav>
     </div>
   );
 }

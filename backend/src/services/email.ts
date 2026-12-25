@@ -24,7 +24,7 @@ export async function sendReminderEmail(params: SendReminderParams): Promise<voi
     .join('');
 
   await resend.emails.send({
-    from: 'Giftly <reminders@giftly.app>',
+    from: 'Violella <reminders@violella.com>',
     to,
     subject: `🎁 תזכורת: ${eventType} של ${profileName} מתקרב`,
     html: `
@@ -54,12 +54,12 @@ export async function sendContactRequestEmail(opts: {
 <head><meta charset="UTF-8" /></head>
 <body style="font-family: Arial, sans-serif; background: #f5f5f5; padding: 32px; margin: 0;">
   <div style="max-width: 480px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
-    <h1 style="font-size: 1.8rem; margin: 0 0 4px;">🎁 Giftly</h1>
+    <h1 style="font-size: 1.8rem; margin: 0 0 4px;">🎁 Violella</h1>
     <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
 
     <p style="font-size: 1rem; color: #1a1a1a; margin-bottom: 8px;">שלום ${opts.toName},</p>
     <p style="font-size: 1rem; color: #374151; margin-bottom: 8px;">
-      <strong>${opts.requesterName}</strong> רוצה לשמור אותך כאיש קשר ב-Giftly
+      <strong>${opts.requesterName}</strong> רוצה לשמור אותך כאיש קשר ב-Violella
       כדי לקבל המלצות מתנה מותאמות אישית עבורך.
     </p>
     <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 24px;">
@@ -82,9 +82,9 @@ export async function sendContactRequestEmail(opts: {
 
   try {
     const { error } = await resend.emails.send({
-      from: 'Giftly <noreply@giftly.app>',
+      from: 'Violella <noreply@violella.com>',
       to: opts.toEmail,
-      subject: `${opts.requesterName} רוצה לשמור אותך כאיש קשר ב-Giftly`,
+      subject: `${opts.requesterName} רוצה לשמור אותך כאיש קשר ב-Violella`,
       html,
     });
     if (error) logger.error('Resend error', error);

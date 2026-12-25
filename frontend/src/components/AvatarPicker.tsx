@@ -17,7 +17,7 @@ interface Props {
 
 const DESCRIPTIONS: Record<AvatarMode, string> = {
   photo: 'בחר תמונה מהגלריה שלך',
-  illustrated: 'אווטאר מאויר וחמוד על סמך הפרטים שהזנת',
+  illustrated: 'אווטאר מאויר על סמך הפרטים שהזנת',
   silhouette: 'אייקון גנרי, ללא תמונה אישית',
 };
 
