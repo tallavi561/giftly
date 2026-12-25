@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 - 2026-12-25
+
+- "Continue with Google" on the login screen, for signing in and for signing up. Password sign-in stays.
+  It works only after the Google provider is set up in Supabase; until then the button says so.
+- A new Google user continues to the details screen with the name already filled in. Nothing else is copied.
+- After signing in, people return to the page they came from, such as an invite link, also through the
+  details screen. Only pages of this site are accepted, and the page is kept for one hour.
+- New screen for choosing a password after "forgot password", including expired links.
+- Sign-in errors are in Hebrew and say what to do next.
+- Added the first frontend tests (`npm test`, with vitest, as in the backend).
+
 ## 1.1.0 - 2026-12-25
 
 - The app is now called Violella: screens, emails, page title and package name.
