@@ -1,5 +1,5 @@
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { BRAND_NAME } from '../lib/brand.js';
+import BrandLogo from '../components/BrandLogo.js';
 
 export default function ApproveRequestPage() {
   const [params] = useSearchParams();
@@ -41,7 +41,7 @@ export default function ApproveRequestPage() {
 
   return (
     <div className="approve-root">
-      <div className="wordmark">{BRAND_NAME}</div>
+      <BrandLogo />
       <main className="approve-card">
         <div className={`approve-icon ${iconClass}`}>
           <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>{icon}</span>

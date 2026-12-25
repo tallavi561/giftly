@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { Logger } from '../lib/logger.js';
 import ProductMosaic from '../components/ProductMosaic.js';
-import { BRAND_NAME } from '../lib/brand.js';
+import BrandLogo from '../components/BrandLogo.js';
 
 const logger = new Logger('LoginPage');
 
@@ -69,7 +69,7 @@ export default function LoginPage() {
         <div className="login-art"><ProductMosaic /></div>
         <div className="login-card-body">
           <div className="login-logo">
-            <h1 className="wordmark">{BRAND_NAME}</h1>
+            <h1><BrandLogo /></h1>
           </div>
 
           <div className="login-tabs">

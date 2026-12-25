@@ -9,6 +9,9 @@ one in between, one light blue), and a red heart stands in for the o.
 | `violella-pastel.png` | Oil pastel | Kept as an alternative |
 | `violella-pencil.png` | Coloured pencil | Kept as an alternative |
 | `violella-marker.png` | Marker | Kept as an alternative |
+| `violella-icon.png` | Brush and gouache | Site icon: the flower alone, facing up |
+
+The app uses reduced copies in `frontend/public`: `violella-logo.webp`, `favicon.png`, `apple-touch-icon.png`.
 
 All files have a transparent background and are meant for light surfaces.
 
@@ -21,6 +24,7 @@ Needs Python with `numpy`, `scipy` and `pillow`. `source/skel.py` holds the lett
 cd brand/logo/source
 python brush.py && python pastel.py && python pencil.py && python marker.py
 python export.py
+python icon.py
 ```
 
 The intermediate `m_*.png` sheets are not committed.

@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.js';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import Avatar from './Avatar.js';
-import { BRAND_NAME } from '../lib/brand.js';
+import BrandLogo from './BrandLogo.js';
 
 interface NavItem { path: string; icon: string; label: string; }
 const NAV_ITEMS: NavItem[] = [
@@ -74,7 +74,7 @@ export default function AppShellLayout({ children }: Props) {
             </button>
           </div>
           <div className="top-bar-brand">
-            <button type="button" className="wordmark" onClick={() => navigate('/')}>{BRAND_NAME}</button>
+            <button type="button" className="brand-home" onClick={() => navigate('/')}><BrandLogo /></button>
             <button className="top-bar-avatar-btn" onClick={() => navigate('/profile')} title="הפרופיל שלי">
               <Avatar
                 name={me?.display_name ?? '?'}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 - 2026-12-25
+
+- The app is now called Violella: screens, emails, page title and package name.
+- New hand-painted logo and site icon. The artwork, three alternatives and their source are in `brand/logo`.
+- New design: white page with overlapping shapes, new illustrated portraits, and three colours with fixed
+  roles. Violet is for anything you press, light blue for surfaces, soft red for decoration and emphasis.
+- Emails are sent from `violella.com` addresses; they will only go out once that domain is verified in Resend.
+- Render service names stay `giftly-*`, because renaming them would create new services.
+
 ## 1.0.5 - 2026-12-25
 
 - Working rules for cloud and computer sessions (`CLAUDE.md`), a session board, session summaries,
