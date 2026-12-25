@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|
 | Violella · אהבה · ניהול | תכנון, תיאום, מיזוגים ושחרורים | `main-aqfn5a` | פעילה | ראו [owner-todo.md](owner-todo.md) | היא עצמה |
 | Violella · ברווזון · פרטיות | גרסה 1.0.4, שוחררה | `fix/profile-access` (מוזג) | פתוחה | — | היא עצמה |
+| Violella · ברווזון · כניסה עם Google | שלב 1 ב-[google-and-languages.md](google-and-languages.md), גרסה 1.2.0 | `feature/google-login` | נפתחת | הכול | היא עצמה |
 
 ## מחשב
 
