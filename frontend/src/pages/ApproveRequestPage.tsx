@@ -1,7 +1,9 @@
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import BrandLogo from '../components/BrandLogo.js';
+import { useTexts } from '../i18n/index.js';
 
 export default function ApproveRequestPage() {
+  const t = useTexts();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const result = params.get('result');
@@ -11,32 +13,32 @@ export default function ApproveRequestPage() {
   let iconClass = '';
   let heading = '';
   let message = '';
-  let buttonLabel = 'לדף הבית';
+  let buttonLabel = t.approveRequest.toHome;
 
   if (error) {
     icon = 'error';
     iconClass = 'error';
-    heading = 'משהו השתבש';
+    heading = t.approveRequest.errorTitle;
     message = error === 'notfound'
-      ? 'הבקשה לא נמצאה — ייתכן שכבר טופלה או שהקישור פג תוקף.'
-      : 'אירעה שגיאה בטיפול בבקשה. נסה שוב מהאפליקציה.';
+      ? t.approveRequest.notFound
+      : t.approveRequest.failed;
   } else if (result === 'approved') {
     icon = 'check_circle';
     iconClass = 'success';
-    heading = 'הבקשה אושרה!';
-    message = 'האיש קשר נוסף לשתי הרשימות — גם אצלם וגם אצלך. תוכלו כעת לקבל המלצות מתנה זה עבור זה.';
-    buttonLabel = 'לדשבורד שלי';
+    heading = t.approveRequest.approvedTitle;
+    message = t.approveRequest.approvedText;
+    buttonLabel = t.approveRequest.toDashboard;
   } else if (result === 'rejected') {
     icon = 'cancel';
     iconClass = 'muted';
-    heading = 'הבקשה נדחתה';
-    message = 'הבקשה נדחתה בהצלחה. לא יישמר עליך שום מידע אצלם.';
-    buttonLabel = 'לדשבורד שלי';
+    heading = t.approveRequest.rejectedTitle;
+    message = t.approveRequest.rejectedText;
+    buttonLabel = t.approveRequest.toDashboard;
   } else {
     icon = 'help';
     iconClass = 'muted';
-    heading = 'הגעת לכאן בטעות';
-    message = 'השתמש בקישור שנשלח אליך במייל כדי לאשר או לדחות בקשת חיבור.';
+    heading = t.approveRequest.lostTitle;
+    message = t.approveRequest.lostText;
   }
 
   return (
@@ -51,7 +53,7 @@ export default function ApproveRequestPage() {
         <button className="login-submit-btn" onClick={() => navigate('/')}>{buttonLabel}</button>
         <div className="approve-footer">
           <span className="material-symbols-outlined" style={{ fontSize: 14 }}>info</span>
-          הפרטיות שלך תמיד בשליטתך
+          {t.approveRequest.privacy}
         </div>
       </main>
     </div>

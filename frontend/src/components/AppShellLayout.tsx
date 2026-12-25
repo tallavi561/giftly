@@ -5,13 +5,14 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import Avatar from './Avatar.js';
 import BrandLogo from './BrandLogo.js';
+import { useTexts, type Texts } from '../i18n/index.js';
 
-interface NavItem { path: string; icon: string; label: string; }
+interface NavItem { path: string; icon: string; label: keyof Texts['nav']; }
 const NAV_ITEMS: NavItem[] = [
-  { path: '/',          icon: 'home',          label: 'בית' },
-  { path: '/contacts',  icon: 'contacts',      label: 'אנשי קשר' },
-  { path: '/calendar',  icon: 'calendar_today', label: 'לוח שנה' },
-  { path: '/my-gifts',  icon: 'auto_awesome',  label: 'הצעות בשבילי' },
+  { path: '/',          icon: 'home',          label: 'home' },
+  { path: '/contacts',  icon: 'contacts',      label: 'contacts' },
+  { path: '/calendar',  icon: 'calendar_today', label: 'calendar' },
+  { path: '/my-gifts',  icon: 'auto_awesome',  label: 'myGifts' },
 ];
 
 interface ShellConfig {
@@ -40,6 +41,7 @@ interface Props {
 }
 
 export default function AppShellLayout({ children }: Props) {
+  const t = useTexts();
   const navigate = useNavigate();
   const location = useLocation();
   const { signOut } = useAuth();
@@ -66,16 +68,16 @@ export default function AppShellLayout({ children }: Props) {
         <div className="top-bar-inner">
           <div className="top-bar-actions">
             {headerExtra}
-            <button className="icon-btn" title="התראות">
+            <button className="icon-btn" title={t.nav.notifications}>
               <span className="material-symbols-outlined">notifications</span>
             </button>
-            <button className="icon-btn" onClick={signOut} title="יציאה">
+            <button className="icon-btn" onClick={signOut} title={t.nav.signOut}>
               <span className="material-symbols-outlined">logout</span>
             </button>
           </div>
           <div className="top-bar-brand">
             <button type="button" className="brand-home" onClick={() => navigate('/')}><BrandLogo /></button>
-            <button className="top-bar-avatar-btn" onClick={() => navigate('/profile')} title="הפרופיל שלי">
+            <button className="top-bar-avatar-btn" onClick={() => navigate('/profile')} title={t.nav.myProfile}>
               <Avatar
                 name={me?.display_name ?? '?'}
                 gender={me?.gender}
@@ -91,7 +93,7 @@ export default function AppShellLayout({ children }: Props) {
       </header>
 
       {/* One nav: in the header on desktop, a tab bar on phones */}
-      <nav className="nav" aria-label="ניווט ראשי">
+      <nav className="nav" aria-label={t.nav.label}>
         <span
           className="nav-marker"
           style={{ transform: `translateX(${-100 * Math.max(activeIndex, 0)}%)`, opacity: activeIndex < 0 ? 0 : 1 }}
@@ -105,7 +107,7 @@ export default function AppShellLayout({ children }: Props) {
             onClick={() => navigate(item.path)}
           >
             <span className={`material-symbols-outlined${i === activeIndex ? ' icon-fill' : ''}`} aria-hidden="true">{item.icon}</span>
-            {item.label}
+            {t.nav[item.label]}
           </button>
         ))}
       </nav>

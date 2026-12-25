@@ -20,6 +20,7 @@ import GroupsPage from './pages/GroupsPage.js';
 import GroupDetailPage from './pages/GroupDetailPage.js';
 import JoinPage from './pages/JoinPage.js';
 import AppShellLayout from './components/AppShellLayout.js';
+import { useTexts } from './i18n/index.js';
 
 // Sends to a step that has to come first, and remembers the page to come back to.
 function RedirectVia({ to }: { to: string }) {
@@ -32,12 +33,14 @@ function RedirectVia({ to }: { to: string }) {
 }
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
+  const t = useTexts();
   const { user, loading } = useAuth();
-  if (loading) return <div className="loading">טוען...</div>;
+  if (loading) return <div className="loading">{t.common.loading}</div>;
   return user ? <>{children}</> : <RedirectVia to={LOGIN_PATH} />;
 }
 
 function SetupGuard({ children }: { children: ReactNode }) {
+  const t = useTexts();
   const { user, loading } = useAuth();
   const [status, setStatus] = useState<'checking' | 'has-profile' | 'no-profile' | 'error'>('checking');
 
@@ -58,14 +61,14 @@ function SetupGuard({ children }: { children: ReactNode }) {
     return () => { left = true; };
   }, [user, loading]);
 
-  if (loading) return <div className="loading">טוען...</div>;
+  if (loading) return <div className="loading">{t.common.loading}</div>;
   if (!user) return <RedirectVia to={LOGIN_PATH} />;
-  if (status === 'checking') return <div className="loading">טוען...</div>;
+  if (status === 'checking') return <div className="loading">{t.common.loading}</div>;
   if (status === 'error') {
     return (
       <div className="loading">
-        <p>לא הצלחנו להתחבר לשרת. בדוק את החיבור ונסה שוב.</p>
-        <button type="button" onClick={() => window.location.reload()}>נסה שוב</button>
+        <p>{t.app.serverError}</p>
+        <button type="button" onClick={() => window.location.reload()}>{t.app.retry}</button>
       </div>
     );
   }

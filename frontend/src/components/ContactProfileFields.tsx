@@ -1,3 +1,4 @@
+import { useTexts } from '../i18n/index.js';
 interface Props {
   relationship_status: string;
   has_children: '' | 'true' | 'false';
@@ -5,37 +6,23 @@ interface Props {
   onChange: (field: string, value: string) => void;
 }
 
-const RELATIONSHIP_OPTIONS = [
-  { value: '', label: 'לא ידוע' },
-  { value: 'single', label: 'רווק/ה' },
-  { value: 'married', label: 'נשוי/אה' },
-  { value: 'divorced', label: 'גרוש/ה' },
-  { value: 'widowed', label: 'אלמן/ה' },
-  { value: 'cohabiting', label: 'ידועים בציבור' },
-];
-
-const RELIGION_OPTIONS = [
-  { value: '', label: 'לא ידוע' },
-  { value: 'secular', label: 'חילוני/ת' },
-  { value: 'jewish', label: 'יהודי/ה' },
-  { value: 'muslim', label: 'מוסלמי/ת' },
-  { value: 'christian', label: 'נוצרי/ת' },
-  { value: 'druze', label: 'דרוזי/ת' },
-  { value: 'other', label: 'אחר' },
-];
+const RELATIONSHIP_VALUES = ['single', 'married', 'divorced', 'widowed', 'cohabiting'] as const;
+const RELIGION_VALUES = ['secular', 'jewish', 'muslim', 'christian', 'druze', 'other'] as const;
 
 export default function ContactProfileFields({ relationship_status, has_children, religion, onChange }: Props) {
+  const t = useTexts();
   return (
     <div className="cpf-row">
       <div className="field">
-        <label>מצב משפחתי</label>
+        <label>{t.fields.relationshipStatus}</label>
         <select value={relationship_status} onChange={e => onChange('relationship_status', e.target.value)}>
-          {RELATIONSHIP_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          <option value="">{t.common.unknown}</option>
+          {RELATIONSHIP_VALUES.map(v => <option key={v} value={v}>{t.relationshipStatus[v]}</option>)}
         </select>
       </div>
 
       <div className="field">
-        <label>ילדים</label>
+        <label>{t.fields.children}</label>
         <div className="cpf-children-toggle">
           {(['', 'true', 'false'] as const).map((v, i) => (
             <button
@@ -44,16 +31,17 @@ export default function ContactProfileFields({ relationship_status, has_children
               className={`cpf-toggle-btn${has_children === v ? ' active' : ''}`}
               onClick={() => onChange('has_children', v)}
             >
-              {i === 0 ? 'לא ידוע' : i === 1 ? 'כן' : 'לא'}
+              {i === 0 ? t.common.unknown : i === 1 ? t.fields.yes : t.fields.no}
             </button>
           ))}
         </div>
       </div>
 
       <div className="field">
-        <label>דת</label>
+        <label>{t.fields.religion}</label>
         <select value={religion} onChange={e => onChange('religion', e.target.value)}>
-          {RELIGION_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          <option value="">{t.common.unknown}</option>
+          {RELIGION_VALUES.map(v => <option key={v} value={v}>{t.religion[v]}</option>)}
         </select>
       </div>
     </div>

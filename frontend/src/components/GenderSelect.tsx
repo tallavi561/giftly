@@ -1,8 +1,5 @@
-const OPTIONS = [
-  { value: 'male',   label: 'גבר' },
-  { value: 'female', label: 'אישה' },
-  { value: 'other',  label: 'אחר' },
-];
+import { useTexts } from '../i18n/index.js';
+const OPTIONS = ['male', 'female', 'other'] as const;
 
 interface Props {
   value: string;
@@ -11,16 +8,17 @@ interface Props {
 }
 
 export default function GenderSelect({ value, onChange }: Props) {
+  const t = useTexts();
   return (
     <div className="gender-pills">
-      {OPTIONS.map(opt => (
+      {OPTIONS.map(option => (
         <button
-          key={opt.value}
+          key={option}
           type="button"
-          className={`gender-pill${value === opt.value ? ' selected' : ''}`}
-          onClick={() => onChange(value === opt.value ? '' : opt.value)}
+          className={`gender-pill${value === option ? ' selected' : ''}`}
+          onClick={() => onChange(value === option ? '' : option)}
         >
-          {opt.label}
+          {t.gender[option]}
         </button>
       ))}
     </div>

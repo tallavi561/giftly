@@ -4,6 +4,7 @@ import {
   getHebrewMonths, daysInHebrewMonth, currentHebrewYear,
   hebrewToGregorianDate, gregorianToHebrewParts, hebrewDayStr,
 } from '../lib/hebrewDate.js';
+import { useTexts } from '../i18n/index.js';
 
 interface Props {
   birth_date: string;
@@ -11,11 +12,6 @@ interface Props {
   country: string;
   onChange: (field: 'birth_date' | 'city' | 'country', value: string) => void;
 }
-
-const GREGORIAN_MONTHS = [
-  'ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני',
-  'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר',
-];
 
 const today = new Date();
 const CURRENT_G_YEAR = today.getFullYear();
@@ -45,6 +41,7 @@ function range(from: number, to: number): number[] {
 }
 
 export default function LocationBirthFields({ birth_date, city, country, onChange }: Props) {
+  const t = useTexts();
   const [calType, setCalType] = useState<'gregorian' | 'hebrew'>('gregorian');
   const [touched, setTouched] = useState(Boolean(birth_date));
 
@@ -68,7 +65,7 @@ export default function LocationBirthFields({ birth_date, city, country, onChang
   const clampedGDay = Math.min(gDay, maxGDay);
 
   const gYearOptions: WheelOption[] = range(CURRENT_G_YEAR - 110, CURRENT_G_YEAR).map(y => ({ value: y, label: String(y) }));
-  const gMonthOptions: WheelOption[] = GREGORIAN_MONTHS.slice(0, maxGMonth).map((name, i) => ({ value: i + 1, label: name }));
+  const gMonthOptions: WheelOption[] = t.gregorianMonths.slice(0, maxGMonth).map((name, i) => ({ value: i + 1, label: name }));
   const gDayOptions: WheelOption[] = range(1, maxGDay).map(d => ({ value: d, label: String(d) }));
 
   // Hebrew bounds: year capped at the current Hebrew year (month/day within it are left open,
@@ -115,7 +112,7 @@ export default function LocationBirthFields({ birth_date, city, country, onChang
   return (
     <>
       <div className="field">
-        <label>תאריך לידה</label>
+        <label>{t.fields.birthDate}</label>
 
         <div className="cpf-children-toggle" style={{ marginBottom: 8 }}>
           <button
@@ -123,62 +120,62 @@ export default function LocationBirthFields({ birth_date, city, country, onChang
             className={`cpf-toggle-btn${calType === 'gregorian' ? ' active' : ''}`}
             onClick={switchToGregorian}
           >
-            לועזי
+            {t.fields.gregorian}
           </button>
           <button
             type="button"
             className={`cpf-toggle-btn${calType === 'hebrew' ? ' active' : ''}`}
             onClick={switchToHebrew}
           >
-            עברי
+            {t.fields.hebrew}
           </button>
         </div>
 
         {calType === 'gregorian' ? (
           <div className="bdw-wheels">
             <div className="bdw-wheel-col">
-              <span className="bdw-wheel-label">יום</span>
-              <WheelPicker options={gDayOptions} value={clampedGDay} ariaLabel="יום" onChange={d => commitGregorian({ year: gYear, month: clampedGMonth, day: d })} />
+              <span className="bdw-wheel-label">{t.fields.day}</span>
+              <WheelPicker options={gDayOptions} value={clampedGDay} ariaLabel={t.fields.day} onChange={d => commitGregorian({ year: gYear, month: clampedGMonth, day: d })} />
             </div>
             <div className="bdw-wheel-col">
-              <span className="bdw-wheel-label">חודש</span>
-              <WheelPicker options={gMonthOptions} value={clampedGMonth} ariaLabel="חודש" onChange={m => commitGregorian({ year: gYear, month: m, day: clampedGDay })} />
+              <span className="bdw-wheel-label">{t.fields.month}</span>
+              <WheelPicker options={gMonthOptions} value={clampedGMonth} ariaLabel={t.fields.month} onChange={m => commitGregorian({ year: gYear, month: m, day: clampedGDay })} />
             </div>
             <div className="bdw-wheel-col">
-              <span className="bdw-wheel-label">שנה</span>
-              <WheelPicker options={gYearOptions} value={gYear} ariaLabel="שנה" onChange={y => commitGregorian({ year: y, month: clampedGMonth, day: clampedGDay })} />
+              <span className="bdw-wheel-label">{t.fields.year}</span>
+              <WheelPicker options={gYearOptions} value={gYear} ariaLabel={t.fields.year} onChange={y => commitGregorian({ year: y, month: clampedGMonth, day: clampedGDay })} />
             </div>
           </div>
         ) : (
           <div className="bdw-wheels">
             <div className="bdw-wheel-col">
-              <span className="bdw-wheel-label">יום</span>
-              <WheelPicker options={hDayOptions} value={clampedHDay} ariaLabel="יום" onChange={d => commitHebrew({ year: clampedHYear, month: clampedHMonth, day: d })} />
+              <span className="bdw-wheel-label">{t.fields.day}</span>
+              <WheelPicker options={hDayOptions} value={clampedHDay} ariaLabel={t.fields.day} onChange={d => commitHebrew({ year: clampedHYear, month: clampedHMonth, day: d })} />
             </div>
             <div className="bdw-wheel-col">
-              <span className="bdw-wheel-label">חודש</span>
-              <WheelPicker options={hMonthOptions} value={clampedHMonth} ariaLabel="חודש" onChange={m => commitHebrew({ year: clampedHYear, month: m, day: clampedHDay })} />
+              <span className="bdw-wheel-label">{t.fields.month}</span>
+              <WheelPicker options={hMonthOptions} value={clampedHMonth} ariaLabel={t.fields.month} onChange={m => commitHebrew({ year: clampedHYear, month: m, day: clampedHDay })} />
             </div>
             <div className="bdw-wheel-col">
-              <span className="bdw-wheel-label">שנה</span>
-              <WheelPicker options={hYearOptions} value={clampedHYear} ariaLabel="שנה" onChange={y => commitHebrew({ year: y, month: clampedHMonth, day: clampedHDay })} />
+              <span className="bdw-wheel-label">{t.fields.year}</span>
+              <WheelPicker options={hYearOptions} value={clampedHYear} ariaLabel={t.fields.year} onChange={y => commitHebrew({ year: y, month: clampedHMonth, day: clampedHDay })} />
             </div>
           </div>
         )}
 
         {!touched && (
-          <p className="ef-hebrew-preview" style={{ marginTop: 6 }}>גללו לבחירת תאריך הלידה</p>
+          <p className="ef-hebrew-preview" style={{ marginTop: 6 }}>{t.fields.scrollForBirthDate}</p>
         )}
       </div>
 
       <div className="fields-row">
         <div className="field">
-          <label>עיר</label>
-          <input placeholder="תל אביב" value={city} onChange={e => onChange('city', e.target.value)} />
+          <label>{t.fields.city}</label>
+          <input placeholder={t.fields.cityPlaceholder} value={city} onChange={e => onChange('city', e.target.value)} />
         </div>
         <div className="field">
-          <label>מדינה</label>
-          <input placeholder="ישראל" value={country} onChange={e => onChange('country', e.target.value)} />
+          <label>{t.fields.country}</label>
+          <input placeholder={t.fields.countryPlaceholder} value={country} onChange={e => onChange('country', e.target.value)} />
         </div>
       </div>
     </>

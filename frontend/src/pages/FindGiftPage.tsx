@@ -6,6 +6,7 @@ import { useShellConfig } from '../components/AppShellLayout.js';
 import ProductImage from '../components/ProductImage.js';
 import { nextEventOccurrence, daysUntil } from '../lib/utils.js';
 import type { Contact, Event, Recommendation } from '../types/index.js';
+import { useTexts } from '../i18n/index.js';
 
 const logger = new Logger('FindGiftPage');
 
@@ -16,6 +17,7 @@ const logger = new Logger('FindGiftPage');
 // fit/not-fit now call the real backend (Phase 2 — search-more + binary rate).
 
 function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: boolean; onRate: (id: string, fit: 'FIT' | 'NOT_FIT') => void }) {
+  const t = useTexts();
   const fit = rec.rating === 5 ? 'FIT' : rec.rating === 2 ? 'NOT_FIT' : null;
 
   return (
@@ -25,7 +27,7 @@ function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: bo
         {rec.score != null && (
           <span className="mg-feed-badge">
             <span className="material-symbols-outlined" style={{ fontSize: 14 }}>star</span>
-            {Math.round(rec.score <= 1 ? rec.score * 100 : rec.score)}% התאמה
+            {t.findGift.match(Math.round(rec.score <= 1 ? rec.score * 100 : rec.score))}
           </span>
         )}
         <h2 className="mg-feed-title">{rec.title}</h2>
@@ -39,22 +41,22 @@ function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: bo
           <div className="find-gift-fit-actions">
             <button type="button" className={`find-gift-fit-btn not-fit${fit === 'NOT_FIT' ? ' active' : ''}`} onClick={() => onRate(rec.id, 'NOT_FIT')}>
               <span className="material-symbols-outlined">close</span>
-              לא מתאים
+              {t.findGift.notFit}
             </button>
             <button type="button" className={`find-gift-fit-btn fit${fit === 'FIT' ? ' active' : ''}`} onClick={() => onRate(rec.id, 'FIT')}>
               <span className="material-symbols-outlined">favorite</span>
-              מתאים!
+              {t.findGift.fit}
             </button>
           </div>
           {rec.source_url ? (
             <a className="mg-feed-search" href={rec.source_url} target="_blank" rel="noreferrer">
               <span className="material-symbols-outlined" style={{ fontSize: 16 }}>open_in_new</span>
-              לצפייה במוצר
+              {t.feed.viewProduct}
             </a>
           ) : rec.search_query && (
             <a className="mg-feed-search" href={`https://www.google.com/search?q=${encodeURIComponent(rec.search_query)}`} target="_blank" rel="noreferrer">
               <span className="material-symbols-outlined" style={{ fontSize: 16 }}>search</span>
-              חפש ב-Google
+              {t.feed.searchGoogle}
             </a>
           )}
         </div>
@@ -64,15 +66,16 @@ function GiftCard({ rec, isActive, onRate }: { rec: Recommendation; isActive: bo
 }
 
 function EndOfFeed({ onMore, loading, done }: { onMore: () => void; loading: boolean; done: boolean }) {
+  const t = useTexts();
   return (
     <section className="mg-feed-item mg-feed-end">
       <span className="material-symbols-outlined mg-feed-end-icon">check_circle</span>
-      <h2>אלה כל ההצעות להיום</h2>
-      <p>{done ? 'אין עוד הצעות זמינות כרגע לאיש הקשר הזה — נסה שוב מאוחר יותר.' : 'אפשר לטעון עוד הצעות מהרשימה המדורגת.'}</p>
+      <h2>{t.findGift.endTitle}</h2>
+      <p>{done ? t.findGift.noMoreForContact : t.findGift.canLoadMore}</p>
       {!done && (
         <button className="btn-filled" onClick={onMore} disabled={loading}>
           <span className="material-symbols-outlined" style={{ fontSize: 18 }}>refresh</span>
-          {loading ? 'טוען...' : 'עוד הצעות'}
+          {loading ? t.common.loading : t.findGift.more}
         </button>
       )}
     </section>
@@ -80,6 +83,7 @@ function EndOfFeed({ onMore, loading, done }: { onMore: () => void; loading: boo
 }
 
 export default function FindGiftPage() {
+  const t = useTexts();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -182,21 +186,21 @@ export default function FindGiftPage() {
 
   return (
     <div style={{ position: 'relative', minHeight: '100%' }}>
-      <button type="button" className="find-gift-back-btn" onClick={() => navigate(-1)} title="חזרה">
+      <button type="button" className="find-gift-back-btn" onClick={() => navigate(-1)} title={t.common.back}>
         <span className="material-symbols-outlined">chevron_right</span>
       </button>
-      {contactName && <div className="find-gift-header-label">מתנה עבור {contactName}</div>}
+      {contactName && <div className="find-gift-header-label">{t.findGift.giftFor(contactName)}</div>}
 
       {noEvents ? (
         <div className="empty-state" style={{ marginTop: 100 }}>
           <span className="material-symbols-outlined">event_busy</span>
-          {contactName ? `ל${contactName} אין עדיין אירועים` : 'אין עדיין אירועים'} — הוסף אירוע כדי לקבל המלצות מתנה.
-          <button className="btn-filled" style={{ marginTop: 16 }} onClick={() => navigate(`/contact/${id}`)}>לפרופיל</button>
+          {t.findGift.noEvents(contactName)}
+          <button className="btn-filled" style={{ marginTop: 16 }} onClick={() => navigate(`/contact/${id}`)}>{t.findGift.toProfile}</button>
         </div>
       ) : loading ? (
         <div className="ai-loader" style={{ paddingTop: 120 }}>
           <div className="ai-loader-dots"><span /><span /><span /></div>
-          <p className="ai-loader-text">ה-AI מחפש מתנות מושלמות...</p>
+          <p className="ai-loader-text">{t.findGift.searching}</p>
         </div>
       ) : (
         <div className="mg-feed-wrap">

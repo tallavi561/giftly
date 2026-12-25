@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import Avatar from './Avatar.js';
+import { useTexts } from '../i18n/index.js';
 
 export type AvatarMode = 'illustrated' | 'silhouette' | 'photo';
 
@@ -15,19 +16,14 @@ interface Props {
   onChange: (mode: AvatarMode, url: string | null) => void;
 }
 
-const DESCRIPTIONS: Record<AvatarMode, string> = {
-  photo: 'בחר תמונה מהגלריה שלך',
-  illustrated: 'אווטאר מאויר על סמך הפרטים שהזנת',
-  silhouette: 'אייקון גנרי, ללא תמונה אישית',
-};
-
-const OPTIONS: { mode: AvatarMode; icon: string; label: string }[] = [
-  { mode: 'photo', icon: 'add_photo_alternate', label: 'העלאה' },
-  { mode: 'illustrated', icon: 'auto_awesome', label: 'מאויר' },
-  { mode: 'silhouette', icon: 'person', label: 'צללית' },
+const OPTIONS: { mode: AvatarMode; icon: string; label: 'upload' | 'illustrated' | 'silhouette' }[] = [
+  { mode: 'photo', icon: 'add_photo_alternate', label: 'upload' },
+  { mode: 'illustrated', icon: 'auto_awesome', label: 'illustrated' },
+  { mode: 'silhouette', icon: 'person', label: 'silhouette' },
 ];
 
 export default function AvatarPicker({ mode, url, name, gender, birthDate, uploadPathPrefix, onChange }: Props) {
+  const t = useTexts();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -46,7 +42,7 @@ export default function AvatarPicker({ mode, url, name, gender, birthDate, uploa
       const { data } = supabase.storage.from('avatars').getPublicUrl(path);
       onChange('photo', `${data.publicUrl}?t=${Date.now()}`);
     } catch (err) {
-      setError('העלאת התמונה נכשלה: ' + (err as Error).message);
+      setError(t.avatar.uploadFailed((err as Error).message));
     } finally {
       setUploading(false);
     }
@@ -83,12 +79,12 @@ export default function AvatarPicker({ mode, url, name, gender, birthDate, uploa
                   <span className="material-symbols-outlined">{opt.icon}</span>
                 )}
               </div>
-              <span className="avatar-picker-label">{opt.label}</span>
+              <span className="avatar-picker-label">{t.avatar[opt.label]}</span>
             </button>
           );
         })}
       </div>
-      <p className="avatar-picker-desc">{uploading ? 'מעלה תמונה...' : DESCRIPTIONS[mode]}</p>
+      <p className="avatar-picker-desc">{uploading ? t.avatar.uploading : t.avatar[`${mode}Description`]}</p>
       {error && <p className="error-msg">{error}</p>}
     </div>
   );

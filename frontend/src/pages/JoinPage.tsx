@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
+import { useTexts } from '../i18n/index.js';
 
 const logger = new Logger('JoinPage');
 
@@ -11,6 +12,7 @@ const logger = new Logger('JoinPage');
 // expected to sign up first, per the spec's own note that this flow assumes
 // a registered clicker.
 export default function JoinPage() {
+  const t = useTexts();
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const [status, setStatus] = useState<'joining' | 'error'>('joining');
@@ -24,13 +26,13 @@ export default function JoinPage() {
     }).catch(err => {
       logger.error('Join failed', err);
       setStatus('error');
-      setMessage((err as Error).message || 'הקישור לא תקין או שפג תוקפו');
+      setMessage((err as Error).message || t.join.badLink);
     });
   }, [token, navigate]);
 
   return (
     <div className="loading">
-      {status === 'joining' ? <p>מצטרף...</p> : <p>{message}</p>}
+      {status === 'joining' ? <p>{t.join.joining}</p> : <p>{message}</p>}
     </div>
   );
 }

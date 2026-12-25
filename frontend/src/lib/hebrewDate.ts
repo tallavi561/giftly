@@ -1,31 +1,21 @@
 import { HDate, months } from '@hebcal/core';
+import { texts } from '../i18n/index.js';
 
-// Hebrew months in traditional display order (starting from Tishrei)
-export const HEBREW_MONTHS_BASE = [
-  { num: 7,  name: 'תשרי' },
-  { num: 8,  name: 'חשוון' },
-  { num: 9,  name: 'כסלו' },
-  { num: 10, name: 'טבת' },
-  { num: 11, name: 'שבט' },
-  { num: 12, name: 'אדר' },   // becomes 'אדר א' in leap year
-  { num: 13, name: 'אדר ב' }, // only shown in leap year
-  { num: 1,  name: 'ניסן' },
-  { num: 2,  name: 'אייר' },
-  { num: 3,  name: 'סיוון' },
-  { num: 4,  name: 'תמוז' },
-  { num: 5,  name: 'אב' },
-  { num: 6,  name: 'אלול' },
-];
+// Month numbers in traditional display order (starting from Tishrei)
+const MONTH_ORDER = [7, 8, 9, 10, 11, 12, 13, 1, 2, 3, 4, 5, 6];
+
+function monthName(month: number, leap: boolean): string | undefined {
+  const { months: names, adarFirst } = texts().hebrewCalendar;
+  if (month === 12 && leap) return adarFirst;
+  return (names as Record<number, string>)[month];
+}
 
 /** Hebrew month list for a given Hebrew year — shows Adar I & II only in leap years */
 export function getHebrewMonths(hebrewYear: number) {
   const leap = HDate.isLeapYear(hebrewYear);
-  return HEBREW_MONTHS_BASE
-    .filter(m => m.num !== 13 || leap)
-    .map(m => ({
-      ...m,
-      name: m.num === 12 && leap ? 'אדר א' : m.name,
-    }));
+  return MONTH_ORDER
+    .filter(num => num !== 13 || leap)
+    .map(num => ({ num, name: monthName(num, leap)! }));
 }
 
 /** Current Hebrew year */
@@ -95,16 +85,10 @@ export function formatHebrewDate(dateStr: string, hebrewYear?: number): string {
   const hy = hebrewYear ?? currentHebrewYear();
   const isLeap = HDate.isLeapYear(hy);
 
-  const monthName = HEBREW_MONTHS_BASE.find(m => m.num === hMonth)?.name
-    ?? `חודש ${hMonth}`;
-  const displayName = hMonth === 12 && isLeap ? 'אדר א' : monthName;
+  const name = monthName(hMonth, isLeap) ?? texts().hebrewCalendar.unknownMonth(hMonth);
 
-  return `${hebrewDayStr(hDay)} ${displayName}`;
+  return `${hebrewDayStr(hDay)} ${name}`;
 }
-
-const HEB_LETTERS = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט',
-  'י', 'יא', 'יב', 'יג', 'יד', 'טו', 'טז', 'יז', 'יח', 'יט',
-  'כ', 'כא', 'כב', 'כג', 'כד', 'כה', 'כו', 'כז', 'כח', 'כט', 'ל'];
 
 /**
  * Convert a full Hebrew date (year, month, day) to a Gregorian YYYY-MM-DD string.
@@ -148,13 +132,13 @@ export function gregorianToHebrewDisplay(gregDateStr: string): string {
   try {
     const [y, mo, d] = gregDateStr.split('-').map(Number);
     const hdate = new HDate(new Date(y, mo - 1, d));
-    const monthName = HEBREW_MONTHS_BASE.find(m => m.num === hdate.getMonth())?.name ?? '';
-    return `${hebrewDayStr(hdate.getDate())} ${monthName} ${hdate.getFullYear()}`;
+    const name = monthName(hdate.getMonth(), false) ?? '';
+    return `${hebrewDayStr(hdate.getDate())} ${name} ${hdate.getFullYear()}`;
   } catch {
     return '';
   }
 }
 
 export function hebrewDayStr(day: number): string {
-  return (HEB_LETTERS[day] ?? String(day)) + '׳';
+  return texts().hebrewCalendar.day(day);
 }

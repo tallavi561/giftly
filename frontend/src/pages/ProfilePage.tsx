@@ -7,8 +7,10 @@ import GenderSelect from '../components/GenderSelect.js';
 import ContactProfileFields from '../components/ContactProfileFields.js';
 import LocationBirthFields from '../components/LocationBirthFields.js';
 import AvatarPicker, { type AvatarMode } from '../components/AvatarPicker.js';
+import { useTexts } from '../i18n/index.js';
 
 export default function ProfilePage() {
+  const t = useTexts();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [form, setForm] = useState<Record<string, any>>({});
@@ -76,8 +78,8 @@ export default function ProfilePage() {
       <div className="profile-page-body">
         <div className="profile-page-wrap">
           <div className="profile-page-heading">
-            <h1>עריכת פרופיל</h1>
-            <p>עדכן את הפרטים האישיים שלך כדי לשפר את החוויה</p>
+            <h1>{t.profile.title}</h1>
+            <p>{t.profile.intro}</p>
           </div>
 
           <div className="profile-page-card">
@@ -90,7 +92,7 @@ export default function ProfilePage() {
                 <AvatarPicker
                   mode={form.avatar_mode}
                   url={form.avatar_url}
-                  name={form.display_name || 'א'}
+                  name={form.display_name || t.avatar.placeholderName}
                   gender={form.gender}
                   birthDate={form.birth_date}
                   uploadPathPrefix={`${user?.id}/self`}
@@ -99,17 +101,17 @@ export default function ProfilePage() {
 
                 <div className="fields-row">
                   <div className="field">
-                    <label>שם מלא</label>
+                    <label>{t.fields.fullName}</label>
                     <input value={form.display_name} onChange={e => set('display_name', e.target.value)} required />
                   </div>
                   <div className="field">
-                    <label>כינוי (מזהה ייחודי)</label>
+                    <label>{t.profile.nickname}</label>
                     <input value={form.nickname} onChange={e => set('nickname', e.target.value)} required placeholder="@username" />
                   </div>
                 </div>
 
                 <div className="field">
-                  <label>מגדר</label>
+                  <label>{t.fields.gender}</label>
                   <GenderSelect value={form.gender} onChange={v => set('gender', v)} />
                 </div>
 
@@ -121,13 +123,13 @@ export default function ProfilePage() {
                 />
 
                 <div className="field">
-                  <label>תחביבים ותחומי עניין</label>
+                  <label>{t.profile.interests}</label>
                   <InterestPicker value={form.interests} onChange={v => set('interests', v)} />
                 </div>
 
                 <div className="field">
-                  <label>קצת עליי (Bio)</label>
-                  <textarea value={form.bio} onChange={e => set('bio', e.target.value)} rows={3} placeholder="כמה מילים על עצמך..." />
+                  <label>{t.fields.bio}</label>
+                  <textarea value={form.bio} onChange={e => set('bio', e.target.value)} rows={3} placeholder={t.profile.bioPlaceholder} />
                 </div>
 
                 <ContactProfileFields
@@ -138,7 +140,7 @@ export default function ProfilePage() {
                 />
 
                 <div className="field">
-                  <label>רמת פרטיות</label>
+                  <label>{t.profile.privacy}</label>
                   <div className="privacy-selector">
                     {(['public', 'approval', 'password'] as const).map(level => (
                       <label
@@ -149,8 +151,8 @@ export default function ProfilePage() {
                         <div className="radio-dot" />
                         <input type="radio" name="pp" value={level} checked={form.privacy_level === level} onChange={() => {}} />
                         <div>
-                          <strong>{level === 'public' ? 'פתוח' : level === 'approval' ? 'מחייב אישור' : 'סיסמה'}</strong>
-                          <span>{level === 'public' ? 'כולם יכולים לשמור אותך' : level === 'approval' ? 'כל בקשה מחייבת אישורך' : 'רק עם קוד גישה'}</span>
+                          <strong>{t.profile.privacyOptions[level].label}</strong>
+                          <span>{t.profile.privacyOptions[level].description}</span>
                         </div>
                       </label>
                     ))}
@@ -161,9 +163,9 @@ export default function ProfilePage() {
 
                 <div className="form-row-btns" style={{ marginTop: 8 }}>
                   <button type="submit" className="btn-filled" disabled={saving}>
-                    {saving ? 'שומר...' : 'שמירת שינויים'}
+                    {saving ? t.common.saving : t.profile.save}
                   </button>
-                  <button type="button" className="btn-surface" onClick={() => navigate('/')}>ביטול</button>
+                  <button type="button" className="btn-surface" onClick={() => navigate('/')}>{t.common.cancel}</button>
                 </div>
               </form>
             )}
