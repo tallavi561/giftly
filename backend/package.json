@@ -1,6 +1,6 @@
 {
   "name": "   v-backend",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "type": "module",
   "scripts": {
     "dev": "nodemon --ext ts --exec tsx src/index.ts",

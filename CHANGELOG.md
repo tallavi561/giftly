@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6 - 2026-12-25
+
+- Changes that touch only `plans/` no longer need a version or a separate review. No code change.
+
 ## 1.0.5 - 2026-12-25
 
 - Working rules for cloud and computer sessions (`CLAUDE.md`), a session board, session summaries,
