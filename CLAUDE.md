@@ -60,7 +60,7 @@ Two sister hierarchies, cloud and computer. Neither is part of the other.
 - One main session (level 1). It plans, splits, merges and releases; it does not implement large parts.
   A new session is opened under its manager, so that it shows nested.
 - From 6 active sessions under one manager, split them by topic between managers, about 4 each.
-  Never add a level below 6: every level costs money and loses detail.
+  Never add a level while a manager has fewer than 6 active sessions: every level costs money and loses detail.
 - Each manager keeps a one-page state file in git; for the main session it is the board.
 - Only the main session merges into `develop` and `main`, under the approval and review rules above.
 - Session name: `Violella · <level word> · <topic>`. Level words, from level 1 down: אהבה, ברווזון, גורמט,
