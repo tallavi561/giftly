@@ -76,7 +76,7 @@ export default function ContactsListPage() {
     if (!nameFilter.trim()) return sorted;
     const q = nameFilter.trim().toLowerCase();
     return sorted.filter(c => ((c.user_profile as any)?.display_name ?? c.name).toLowerCase().includes(q));
-  }, [contacts, nameFilter]);
+  }, [contacts, nameFilter, t]);
 
   async function openHistory() {
     setShowHistory(true);

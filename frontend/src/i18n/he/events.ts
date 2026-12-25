@@ -28,9 +28,15 @@ export const eventForm = {
   budgetMax: 'תקציב מקסימום ₪',
 };
 
+// Fixed lengths, so that a language with a day or a month missing fails the build.
+type Week = [string, string, string, string, string, string, string];
+type Year = [...Week, string, string, string, string, string];
+
+const WEEKDAYS: Week = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
+
 export const calendar = {
   title: 'לוח שנה',
-  weekdays: ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"],
+  weekdays: WEEKDAYS,
   event: 'אירוע',
   contact: 'איש קשר',
   eventsOn: (day: number, month: string) => `אירועים ב-${day} ב${month}`,
@@ -41,7 +47,7 @@ export const calendar = {
   noUpcoming: 'אין אירועים קרובים',
 };
 
-export const gregorianMonths = [
+export const gregorianMonths: Year = [
   'ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני',
   'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר',
 ];

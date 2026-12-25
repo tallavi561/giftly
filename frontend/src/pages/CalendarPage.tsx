@@ -8,7 +8,8 @@ import { EVENT_TYPES, eventTypeLabel } from '../lib/storedHebrew.js';
 interface CalendarEvent {
   id: string;
   contact_id: string;
-  contact_name: string;
+  /** null when the contact was not found; shown with a fallback word. */
+  contact_name: string | null;
   event_type: string;
   event_name: string;
   date: string;
@@ -62,12 +63,12 @@ export default function CalendarPage() {
 
   useEffect(() => {
     Promise.all([api.contacts.list(), api.events.list()]).then(([contacts, evts]) => {
-      const contactMap: Record<string, string> = {};
-      contacts.forEach((c: any) => { contactMap[c.id] = c.name ?? c.display_name ?? t.calendar.contact; });
+      const contactMap: Record<string, string | null> = {};
+      contacts.forEach((c: any) => { contactMap[c.id] = c.name ?? c.display_name ?? null; });
       const mapped: CalendarEvent[] = evts.map((e: any) => ({
         id: e.id,
         contact_id: e.contact_id,
-        contact_name: contactMap[e.contact_id] ?? t.calendar.contact,
+        contact_name: contactMap[e.contact_id] ?? null,
         event_type: e.type ?? EVENT_TYPES.other,
         event_name: e.type ?? '',
         date: e.date ?? '',
@@ -175,8 +176,8 @@ export default function CalendarPage() {
             <div className="cal-card">
               {/* Day labels */}
               <div className="cal-grid cal-grid-labels">
-                {t.calendar.weekdays.map(l => (
-                  <div key={l} className="cal-day-label">{l}</div>
+                {t.calendar.weekdays.map((l, i) => (
+                  <div key={i} className="cal-day-label">{l}</div>
                 ))}
               </div>
               {/* Day cells */}
@@ -229,7 +230,7 @@ export default function CalendarPage() {
                             >{icon}</span>
                           </div>
                           <div className="cal-event-info">
-                            <div className="cal-event-name">{ev.contact_name}</div>
+                            <div className="cal-event-name">{ev.contact_name ?? t.calendar.contact}</div>
                             <div className="cal-event-contact">
                               <span className="cal-event-type-label" style={{ color }}>{label}</span>
                               {ev.date_type === 'hebrew' && (
@@ -275,7 +276,7 @@ export default function CalendarPage() {
                             <span className="material-symbols-outlined" style={{ color, fontVariationSettings: "'FILL' 1" }}>{icon}</span>
                           </div>
                           <div className="cal-event-info">
-                            <div className="cal-event-name">{ev.contact_name}</div>
+                            <div className="cal-event-name">{ev.contact_name ?? t.calendar.contact}</div>
                             <div className="cal-event-contact">
                               <span className="cal-event-type-label" style={{ color }}>{label}</span>
                               {ev.date_type === 'hebrew' && (
