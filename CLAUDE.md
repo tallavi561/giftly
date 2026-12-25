@@ -33,6 +33,9 @@ architecture work also follows [standards/ARCHITECTURE_ROADMAP.md](standards/ARC
 - Every change gets a version: update `frontend/package.json` and `backend/package.json` (and lock
   files), add a `CHANGELOG.md` entry, tag `vX.Y.Z`. Patch: fixes and improvements. Minor: a
   substantial new capability. Major: a breaking API change. The commit subject starts with the version.
+- Exception: a change that touches only `plans/` (board, summaries, decisions, owner items) needs no
+  version, changelog entry, tag or separate review. It still goes through a pull request, and the main
+  session first checks that it holds no secrets, personal data or hints at open weaknesses.
 - After a branch is merged, delete it (local, remote, worktree). Never delete an unmerged branch,
   one another session uses, `develop`, `main` or a tag.
 - This repository is public: no secrets, personal data or server details in git.
