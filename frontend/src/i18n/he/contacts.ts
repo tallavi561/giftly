@@ -38,6 +38,7 @@ export const contacts = {
   history: 'היסטוריה',
   historyTitle: 'היסטוריית המלצות',
   noHistory: 'אין המלצות עדיין',
+  approximatePrice: (price: number | null) => `~${price ?? ''} ₪`,
 };
 
 export const contact = {

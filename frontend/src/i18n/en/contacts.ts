@@ -39,6 +39,7 @@ export const contacts: Texts['contacts'] = {
   history: 'History',
   historyTitle: 'Past suggestions',
   noHistory: 'No suggestions yet',
+  approximatePrice: (price: number | null) => `~₪${price ?? ''}`,
 };
 
 export const contact: Texts['contact'] = {

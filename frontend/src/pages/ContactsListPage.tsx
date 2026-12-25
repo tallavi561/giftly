@@ -449,7 +449,7 @@ export default function ContactsListPage() {
                   <div key={r.id} className="history-list-item">
                     <div className="history-item-top">
                       <span className="history-contact-name">{r.contact?.name ?? '—'}</span>
-                      <span className="history-price">~{r.estimated_price} ₪</span>
+                      <span className="history-price">{t.contacts.approximatePrice(r.estimated_price)}</span>
                     </div>
                     <p className="history-title">{r.title}</p>
                     <p className="history-date">{formatDate(new Date(r.created_at))}</p>
