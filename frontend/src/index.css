@@ -67,6 +67,10 @@
   --display: 'Suez One', 'Times New Roman', serif;
 }
 
+/* Which way the line runs, for movements that CSS has no logical form for. */
+:root { --forward: -1; }
+:root[dir='ltr'] { --forward: 1; }
+
 /* ── Reset ── */
 :focus-visible { outline: 3px solid var(--primary-fixed-dim); outline-offset: 2px; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -78,7 +82,6 @@ body {
      system and isn't part of either GEMINI mockup). */
   background-color: var(--bg);
   color: var(--on-surface);
-  direction: rtl;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -87,7 +90,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 input, textarea, select {
   font-family: var(--font);
   font-size: 1rem;
-  direction: rtl;
+  direction: inherit;
   width: 100%;
 }
 a { text-decoration: none; color: inherit; }
@@ -99,6 +102,9 @@ a { text-decoration: none; color: inherit; }
   font-size: 20px;
   line-height: 1;
   user-select: none;
+  /* The icon font's stylesheet says ltr, which would turn the logical margins
+     and positions of icons around in a right-to-left page. */
+  direction: inherit;
 }
 .icon-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
 
@@ -166,9 +172,9 @@ a { text-decoration: none; color: inherit; }
 .form-field input::placeholder { color: var(--outline); }
 
 .password-wrapper { position: relative; }
-.password-wrapper input { padding-left: 44px; }
+.password-wrapper input { padding-inline-end: 44px; }
 .eye-toggle {
-  position: absolute; left: 12px; top: 50%;
+  position: absolute; inset-inline-end: 12px; top: 50%;
   transform: translateY(-50%);
   color: var(--on-surface-variant);
   display: flex; align-items: center; padding: 4px;
@@ -200,14 +206,14 @@ a { text-decoration: none; color: inherit; }
   background-color: var(--bg);
 }
 .approve-root::before {
-  content: ''; position: fixed; top: -10%; right: -8%;
+  content: ''; position: fixed; top: -10%; inset-inline-start: -8%;
   width: 320px; height: 320px;
   background: var(--primary-fixed-dim);
   border-radius: 50%; filter: blur(90px); opacity: 0.35;
   pointer-events: none;
 }
 .approve-root::after {
-  content: ''; position: fixed; bottom: -10%; left: -8%;
+  content: ''; position: fixed; bottom: -10%; inset-inline-end: -8%;
   width: 380px; height: 380px;
   background: var(--secondary-container);
   border-radius: 50%; filter: blur(90px); opacity: 0.2;
@@ -268,7 +274,7 @@ a { text-decoration: none; color: inherit; }
 }
 .icon-btn:hover { background: var(--surface-low); box-shadow: var(--shadow-2); }
 .icon-btn .notif-dot {
-  position: absolute; top: 6px; right: 6px;
+  position: absolute; top: 6px; inset-inline-start: 6px;
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--error);
 }
@@ -398,12 +404,13 @@ a { text-decoration: none; color: inherit; }
 
 /* Search bar — white rounded pill with shadow + inline icon, replacing the
    flat gray .field input for this specific search (mockup .search-input /
-   .search-icon). RTL: icon sits on the leading (right) edge, so the input's
-   padding-right (not left) makes room for it. */
+   .search-icon). The icon sits at the start of the line, so the input's
+   start padding makes room for it. */
 .contact-search-wrap { position: relative; margin-top: 16px; }
 .contact-search-input {
   width: 100%;
-  padding: 14px 44px 14px 16px;
+  padding-block: 14px;
+  padding-inline: 44px 16px;
   border-radius: 18px;
   border: 1.5px solid transparent;
   background: var(--surface-white);
@@ -415,7 +422,7 @@ a { text-decoration: none; color: inherit; }
 .contact-search-input::placeholder { color: var(--outline); }
 .contact-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(123,79,196,0.12); }
 .contact-search-icon {
-  position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+  position: absolute; inset-inline-start: 16px; top: 50%; transform: translateY(-50%);
   color: var(--outline); font-size: 18px; pointer-events: none;
 }
 @keyframes home-gift-wiggle {
@@ -572,7 +579,7 @@ a { text-decoration: none; color: inherit; }
 }
 .linked-badge strong { font-weight: 700; }
 .linked-badge .remove-link {
-  margin-right: auto; font-size: 12px; color: var(--on-surface-variant);
+  margin-inline-start: auto; font-size: 12px; color: var(--on-surface-variant);
   text-decoration: underline; cursor: pointer; background: none; border: none;
 }
 
@@ -677,16 +684,16 @@ a { text-decoration: none; color: inherit; }
   backdrop-filter: blur(2px);
 }
 .panel {
-  position: fixed; top: 0; left: 0;
+  position: fixed; top: 0; inset-inline-end: 0;
   height: 100vh; width: 380px; max-width: 100%;
   background: var(--surface-white);
-  box-shadow: 4px 0 32px rgba(43,33,41,0.30);
+  box-shadow: calc(var(--forward) * -4px) 0 32px rgba(43,33,41,0.30);
   z-index: 201;
   display: flex; flex-direction: column;
-  animation: slideInLeft 0.25s ease-out;
+  animation: slideInFromEnd 0.25s ease-out;
 }
-@keyframes slideInLeft {
-  from { transform: translateX(-30px); opacity: 0; }
+@keyframes slideInFromEnd {
+  from { transform: translateX(calc(var(--forward) * 30px)); opacity: 0; }
   to   { transform: translateX(0);     opacity: 1; }
 }
 .panel-header {
@@ -757,7 +764,7 @@ a { text-decoration: none; color: inherit; }
 .profile-avatar-lg { margin: 0 auto 12px; }
 .profile-avatar-wrap { position: relative; width: fit-content; margin: 0 auto; }
 .profile-avatar-edit-btn {
-  position: absolute; bottom: 8px; left: -4px;
+  position: absolute; bottom: 8px; inset-inline-end: -4px;
   width: 28px; height: 28px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: var(--primary-container); color: var(--on-primary);
@@ -1157,14 +1164,14 @@ a { text-decoration: none; color: inherit; }
   position: relative; overflow: hidden;
 }
 .setup-root::before {
-  content: ''; position: fixed; top: -10%; right: -5%;
+  content: ''; position: fixed; top: -10%; inset-inline-start: -5%;
   width: 400px; height: 400px;
   background: rgba(123,79,196,0.08);
   border-radius: 50%; filter: blur(100px);
   pointer-events: none;
 }
 .setup-root::after {
-  content: ''; position: fixed; bottom: -10%; left: -5%;
+  content: ''; position: fixed; bottom: -10%; inset-inline-end: -5%;
   width: 400px; height: 400px;
   background: rgba(212,175,55,0.18);
   border-radius: 50%; filter: blur(100px);
@@ -1242,7 +1249,8 @@ select:focus {
   color: var(--primary);
   font-size: 12px;
   font-weight: 600;
-  padding: 3px 8px 3px 4px;
+  padding-block: 3px;
+  padding-inline: 8px 4px;
   border-radius: var(--r-full);
   margin-top: 3px;
 }
@@ -1539,7 +1547,7 @@ select:focus {
 }
 .cal-hebrew-badge {
   display: inline-block;
-  margin-right: 6px;
+  margin-inline-start: 6px;
   font-size: 11px; font-weight: 600;
   color: var(--primary);
   background: var(--primary-fixed);

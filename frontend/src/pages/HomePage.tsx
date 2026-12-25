@@ -8,7 +8,7 @@ import ProductMosaic from '../components/ProductMosaic.js';
 import Avatar from '../components/Avatar.js';
 import SkeletonCards from '../components/SkeletonCards.js';
 import { nextEventOccurrence, daysUntil } from '../lib/utils.js';
-import { useTexts, formatDate, type Texts } from '../i18n/index.js';
+import { useDirectionIcons, useTexts, formatDate, type Texts } from '../i18n/index.js';
 import { eventTypeLabel } from '../lib/storedHebrew.js';
 
 const logger = new Logger('HomePage');
@@ -38,6 +38,7 @@ interface UpcomingItem { contact: Contact; eventId: string; type: string; days: 
 // something the mockup round removed.
 export default function HomePage() {
   const t = useTexts();
+  const icons = useDirectionIcons();
   const navigate = useNavigate();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -121,7 +122,7 @@ export default function HomePage() {
                   </p>
                 <button type="button" className="home-spotlight-btn">
                   <span>{t.home.findGifts}</span>
-                  <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                  <span className="material-symbols-outlined" aria-hidden="true">{icons.forward}</span>
                 </button>
                 </div>
               </section>
@@ -135,7 +136,7 @@ export default function HomePage() {
                 <strong>{t.home.newSuggestions(unratedSuggestions)}</strong>
                 <p>{t.home.rateThem}</p>
               </div>
-              <span className="material-symbols-outlined">chevron_left</span>
+              <span className="material-symbols-outlined">{icons.next}</span>
             </div>
           )}
 
@@ -178,7 +179,7 @@ export default function HomePage() {
                       </div>
                       <span className="home-deal-action-btn">
                         {t.home.dealDetails}
-                        <span className="material-symbols-outlined">arrow_back</span>
+                        <span className="material-symbols-outlined">{icons.forward}</span>
                       </span>
                     </a>
                   );

@@ -6,7 +6,7 @@ import { useShellConfig } from '../components/AppShellLayout.js';
 import ProductImage from '../components/ProductImage.js';
 import { nextEventOccurrence, daysUntil } from '../lib/utils.js';
 import type { Contact, Event, Recommendation } from '../types/index.js';
-import { useTexts } from '../i18n/index.js';
+import { useDirectionIcons, useTexts } from '../i18n/index.js';
 
 const logger = new Logger('FindGiftPage');
 
@@ -84,6 +84,7 @@ function EndOfFeed({ onMore, loading, done }: { onMore: () => void; loading: boo
 
 export default function FindGiftPage() {
   const t = useTexts();
+  const icons = useDirectionIcons();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -187,7 +188,7 @@ export default function FindGiftPage() {
   return (
     <div style={{ position: 'relative', minHeight: '100%' }}>
       <button type="button" className="find-gift-back-btn" onClick={() => navigate(-1)} title={t.common.back}>
-        <span className="material-symbols-outlined">chevron_right</span>
+        <span className="material-symbols-outlined">{icons.back}</span>
       </button>
       {contactName && <div className="find-gift-header-label">{t.findGift.giftFor(contactName)}</div>}
 

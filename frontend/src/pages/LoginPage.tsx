@@ -3,18 +3,20 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { Logger } from '../lib/logger.js';
 import { classifyAuthError } from '../lib/authErrors.js';
-import { useTexts } from '../i18n/index.js';
+import { useTexts, type Texts } from '../i18n/index.js';
 import { readReturnPath } from '../lib/returnPath.js';
 import GoogleButton from '../components/GoogleButton.js';
 import PasswordField from '../components/PasswordField.js';
 import ProductMosaic from '../components/ProductMosaic.js';
 import BrandLogo from '../components/BrandLogo.js';
+import LanguageSelector from '../components/LanguageSelector.js';
 
 const logger = new Logger('LoginPage');
 
 interface Notice {
   kind: 'error' | 'success';
-  text: string;
+  /** Chosen at render time, so a notice follows a change of language. */
+  text: (t: Texts) => string;
 }
 
 export default function LoginPage() {
@@ -32,7 +34,7 @@ export default function LoginPage() {
   const [openingGoogle, setOpeningGoogle] = useState(false);
 
   useEffect(() => {
-    if (callbackError) showError(t.authErrors[callbackError]);
+    if (callbackError) showError(texts => texts.authErrors[callbackError]);
   }, [callbackError]);
 
   // "Back" from Google can restore this page exactly as it was left, still waiting.
@@ -42,7 +44,7 @@ export default function LoginPage() {
     return () => window.removeEventListener('pageshow', stopWaiting);
   }, []);
 
-  function showError(text: string) {
+  function showError(text: Notice['text']) {
     setNotice({ kind: 'error', text });
   }
 
@@ -57,7 +59,7 @@ export default function LoginPage() {
     e.preventDefault();
     setNotice(null);
     if (mode === 'signup' && password !== confirm) {
-      showError(t.login.mismatch);
+      showError(texts => texts.login.mismatch);
       return;
     }
     setLoading(true);
@@ -66,17 +68,17 @@ export default function LoginPage() {
     setLoading(false);
     if (err) {
       logger.warn('Auth failed', { mode, error: err.message });
-      showError(t.authErrors[classifyAuthError(err)]);
+      showError(texts => texts.authErrors[classifyAuthError(err)]);
       return;
     }
     if (mode === 'signup') {
-      setNotice({ kind: 'success', text: t.login.confirmationSent });
+      setNotice({ kind: 'success', text: texts => texts.login.confirmationSent });
       return;
     }
     if (data.user && !data.user.email_confirmed_at) {
       logger.warn('Sign-in blocked: email not confirmed', { userId: data.user.id });
       await signOut();
-      showError(t.login.emailNotConfirmed);
+      showError(texts => texts.login.emailNotConfirmed);
       return;
     }
     logger.info('Logged in successfully');
@@ -88,15 +90,15 @@ export default function LoginPage() {
     const failure = await signInWithGoogle();
     if (!failure) return; // the browser is on its way to Google
     setOpeningGoogle(false);
-    showError(t.authErrors[failure]);
+    showError(texts => texts.authErrors[failure]);
   }
 
   async function handleForgotPassword() {
-    if (!email) { showError(t.login.emailMissing); return; }
+    if (!email) { showError(texts => texts.login.emailMissing); return; }
     setNotice(null);
     const { error: err } = await resetPassword(email);
-    if (err) showError(t.authErrors[classifyAuthError(err)]);
-    else setNotice({ kind: 'success', text: t.login.resetSent });
+    if (err) showError(texts => texts.authErrors[classifyAuthError(err)]);
+    else setNotice({ kind: 'success', text: texts => texts.login.resetSent });
   }
 
   if (checkingSession) return <div className="loading">{t.common.loading}</div>;
@@ -131,7 +133,7 @@ export default function LoginPage() {
 
           {notice && (
             <div className={notice.kind === 'success' ? 'form-success' : 'form-error'} role={notice.kind === 'success' ? 'status' : 'alert'}>
-              {notice.text}
+              {notice.text(t)}
             </div>
           )}
 
@@ -169,6 +171,8 @@ export default function LoginPage() {
               {loading ? t.common.loading : mode === 'login' ? t.login.submitSignIn : t.login.submitSignUp}
             </button>
           </form>
+
+          <LanguageSelector />
         </div>
       </main>
     </div>

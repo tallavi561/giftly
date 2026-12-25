@@ -1,10 +1,13 @@
-import { DEFAULT_LANGUAGE, LANGUAGES } from './languages.js';
+import { useSyncExternalStore } from 'react';
+import { directionIcons } from './icons.js';
+import { LANGUAGES } from './languages.js';
+import { currentCode, subscribe } from './store.js';
 import type { Language, Texts } from './types.js';
 
 export type { Texts };
 
 export function currentLanguage(): Language {
-  return LANGUAGES[DEFAULT_LANGUAGE];
+  return LANGUAGES[currentCode()];
 }
 
 /** The texts of the current language, for code outside React components. */
@@ -12,9 +15,17 @@ export function texts(): Texts {
   return currentLanguage().texts;
 }
 
-/** The same, for components. */
+/** The same, for components: they render again when the language changes. */
 export function useTexts(): Texts {
-  return texts();
+  return LANGUAGES[useLanguageCode()].texts;
+}
+
+export function useLanguageCode() {
+  return useSyncExternalStore(subscribe, currentCode);
+}
+
+export function useDirectionIcons() {
+  return directionIcons(LANGUAGES[useLanguageCode()].direction);
 }
 
 /** The label of a stored code. A code without a label is shown as it is. */

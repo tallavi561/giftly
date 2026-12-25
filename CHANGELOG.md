@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.1 - 2026-12-25
+
+- English, with a left-to-right layout, and a language choice on the login screen and in the profile.
+  Without a choice the device's language is used, then Hebrew. The choice is kept in the browser.
+- English is offered only when the frontend is built with `VITE_ENABLE_ENGLISH=true`. It is off by
+  default, and the site is then Hebrew only.
+- Messages from the server, emails and gift content are still in Hebrew.
+
 ## 1.3.0 - 2026-12-25
 
 - Groundwork for more languages: every text of the site moved into the Hebrew language folder

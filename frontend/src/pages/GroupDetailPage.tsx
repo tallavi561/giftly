@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Logger } from '../lib/logger.js';
 import type { Contact } from '../types/index.js';
-import { useTexts } from '../i18n/index.js';
+import { useDirectionIcons, useTexts } from '../i18n/index.js';
 
 const logger = new Logger('GroupDetailPage');
 
@@ -16,6 +16,7 @@ interface MemberRow {
 // Group detail — spec §9.2 in Specs/Front/FRONTEND_SPEC2.md.
 export default function GroupDetailPage() {
   const t = useTexts();
+  const icons = useDirectionIcons();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [group, setGroup] = useState<GroupDetail | null>(null);
@@ -82,7 +83,7 @@ export default function GroupDetailPage() {
     <>
       <div className="contact-page-header">
         <button className="icon-btn" onClick={() => navigate(-1)} title={t.common.back}>
-          <span className="material-symbols-outlined">chevron_right</span>
+          <span className="material-symbols-outlined">{icons.back}</span>
         </button>
       </div>
 
@@ -122,7 +123,7 @@ export default function GroupDetailPage() {
         <div className="modal-overlay" onClick={() => setShowInvite(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <h3>
-              <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginLeft: 8, fontSize: 22 }}>person_add</span>
+              <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginInlineEnd: 8, fontSize: 22 }}>person_add</span>
               {t.groups.inviteTitle}
             </h3>
             {linkedInvitableContacts.length === 0 ? (

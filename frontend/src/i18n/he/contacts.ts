@@ -56,7 +56,7 @@ export const contact = {
   noEvents: 'אין אירועים עדיין',
   inDaysUrgent: (days: number) => `בעוד ${days} ימים!`,
   budget: (min: number, max: number | string) => `תקציב: ${min}–${max} ₪`,
-  daysLeft: 'ימים נותרו',
+  daysLeft: (_days: number) => 'ימים נותרו',
   editEvent: 'עריכה',
   recommendationsTitle: 'המלצות מתנה חכמות',
   budgetFilter: (min: number, max: number | string) => `מסונן לפי תקציב: ${min}–${max} ₪`,

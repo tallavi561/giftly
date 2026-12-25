@@ -96,7 +96,7 @@ export default function AppShellLayout({ children }: Props) {
       <nav className="nav" aria-label={t.nav.label}>
         <span
           className="nav-marker"
-          style={{ transform: `translateX(${-100 * Math.max(activeIndex, 0)}%)`, opacity: activeIndex < 0 ? 0 : 1 }}
+          style={{ transform: `translateX(calc(var(--forward) * ${100 * Math.max(activeIndex, 0)}%))`, opacity: activeIndex < 0 ? 0 : 1 }}
         />
         {NAV_ITEMS.map((item, i) => (
           <button
