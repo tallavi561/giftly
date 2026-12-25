@@ -9,13 +9,13 @@ import PasswordField from '../components/PasswordField.js';
 
 /** Where the "forgot password" email leads. */
 export default function NewPasswordPage() {
-  const { loading, recovery, user } = useAuth();
+  const { loading, recovery, user, recoveryOffline } = useAuth();
   const [saved, setSaved] = useState(false);
 
   if (loading) return <div className="loading">טוען...</div>;
   if (saved && user) return <PasswordSaved />;
-  if (!recovery) return <LinkExpired />;
-  return <ChoosePassword onSaved={() => setSaved(true)} />;
+  if (recovery) return <ChoosePassword onSaved={() => setSaved(true)} />;
+  return recoveryOffline ? <Offline /> : <LinkExpired />;
 }
 
 function Screen({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
@@ -43,11 +43,10 @@ function ChoosePassword({ onSaved }: { onSaved: () => void }) {
     setError('');
     if (password !== confirm) { setError(TEXTS.mismatch); return; }
     setSaving(true);
-    const { error: err } = await updatePassword(password);
+    const failure = await updatePassword(password);
     setSaving(false);
-    if (!err) { onSaved(); return; }
-    const kind = classifyAuthError(err);
-    setError(kind === 'unknown' ? TEXTS.saveFailed : AUTH_ERROR_TEXTS[kind]);
+    if (!failure) { onSaved(); return; }
+    setError(failure === 'unknown' ? TEXTS.saveFailed : AUTH_ERROR_TEXTS[failure]);
   }
 
   return (
@@ -64,11 +63,20 @@ function ChoosePassword({ onSaved }: { onSaved: () => void }) {
 
 function PasswordSaved() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   return (
     <Screen title={TEXTS.savedTitle} intro={TEXTS.savedIntro}>
-      <button type="button" className="login-submit-btn" onClick={() => navigate(readReturnPath(), { replace: true })}>
+      <button type="button" className="login-submit-btn" onClick={() => navigate(readReturnPath(user?.id), { replace: true })}>
         {TEXTS.continue}
       </button>
+    </Screen>
+  );
+}
+
+function Offline() {
+  return (
+    <Screen title={TEXTS.offlineTitle} intro={TEXTS.offlineIntro}>
+      <button type="button" className="login-submit-btn" onClick={() => window.location.reload()}>{TEXTS.retry}</button>
     </Screen>
   );
 }

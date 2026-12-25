@@ -56,7 +56,7 @@ export default function LoginPage() {
     e.preventDefault();
     setNotice(null);
     if (mode === 'signup' && password !== confirm) {
-      showError('הסיסמאות אינן תואמות');
+      showError(LOGIN_TEXTS.mismatch);
       return;
     }
     setLoading(true);
@@ -69,13 +69,13 @@ export default function LoginPage() {
       return;
     }
     if (mode === 'signup') {
-      setNotice({ kind: 'success', text: 'נשלח מייל אימות — בדוק את תיבת הדואר שלך' });
+      setNotice({ kind: 'success', text: LOGIN_TEXTS.confirmationSent });
       return;
     }
     if (data.user && !data.user.email_confirmed_at) {
       logger.warn('Sign-in blocked: email not confirmed', { userId: data.user.id });
       await signOut();
-      showError('יש לאשר את כתובת המייל לפני ההתחברות — בדוק את תיבת הדואר שלך');
+      showError(LOGIN_TEXTS.emailNotConfirmed);
       return;
     }
     logger.info('Logged in successfully');
@@ -91,16 +91,16 @@ export default function LoginPage() {
   }
 
   async function handleForgotPassword() {
-    if (!email) { showError('הזן קודם את כתובת האימייל שלך למעלה'); return; }
+    if (!email) { showError(LOGIN_TEXTS.emailMissing); return; }
     setNotice(null);
     const { error: err } = await resetPassword(email);
     if (err) showError(AUTH_ERROR_TEXTS[classifyAuthError(err)]);
-    else setNotice({ kind: 'success', text: 'נשלח אליך מייל לאיפוס הסיסמה' });
+    else setNotice({ kind: 'success', text: LOGIN_TEXTS.resetSent });
   }
 
   if (checkingSession) return <div className="loading">טוען...</div>;
   // Also the landing page after Google and after confirming an email.
-  if (user) return <Navigate to={readReturnPath()} replace />;
+  if (user) return <Navigate to={readReturnPath(user.id)} replace />;
 
   return (
     <div className="login-root">

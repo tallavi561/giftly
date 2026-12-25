@@ -33,8 +33,8 @@ describe('startGoogleSignIn', () => {
     expect(await startGoogleSignIn(RETURN_TO, d)).toBe('network');
     expect(d.goTo).not.toHaveBeenCalled();
   });
-  it('continues when the check itself gives no clear answer', async () => {
-    const d = deps({ fetch: async () => new Response('', { status: 500 }) });
+  it.each([500, 200])('continues when the check answers %i without a clear result', async status => {
+    const d = deps({ fetch: async () => new Response('<html>', { status }) });
     expect(await startGoogleSignIn(RETURN_TO, d)).toBeNull();
     expect(d.goTo).toHaveBeenCalled();
   });

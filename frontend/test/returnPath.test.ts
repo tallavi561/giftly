@@ -42,29 +42,41 @@ describe('toInternalPath', () => {
 describe('return path memory', () => {
   it('gives back the remembered page until it is forgotten', () => {
     const storage = fakeStorage();
-    rememberReturnPath('/join/abc', storage);
-    expect(readReturnPath(storage)).toBe('/join/abc');
-    expect(readReturnPath(storage)).toBe('/join/abc');
+    rememberReturnPath('/join/abc', null, storage);
+    expect(readReturnPath('dana', storage)).toBe('/join/abc');
+    expect(readReturnPath('dana', storage)).toBe('/join/abc');
     forgetReturnPath(storage);
-    expect(readReturnPath(storage)).toBe('/');
+    expect(readReturnPath('dana', storage)).toBe('/');
   });
 
   it('keeps the invite when the person then passes through the home page', () => {
     const storage = fakeStorage();
-    rememberReturnPath('/join/abc', storage);
-    rememberReturnPath('/', storage);
-    expect(readReturnPath(storage)).toBe('/join/abc');
+    rememberReturnPath('/join/abc', null, storage);
+    rememberReturnPath('/', null, storage);
+    expect(readReturnPath('dana', storage)).toBe('/join/abc');
+  });
+
+  it('returns a person to their own page after their session ended', () => {
+    const storage = fakeStorage();
+    rememberReturnPath('/contact/5', 'dana', storage);
+    expect(readReturnPath('dana', storage)).toBe('/contact/5');
+  });
+
+  it('does not send the next person on the device to a page of the previous one', () => {
+    const storage = fakeStorage();
+    rememberReturnPath('/contact/5', 'dana', storage);
+    expect(readReturnPath('noa', storage)).toBe('/');
   });
 
   it('expires after an hour', () => {
     const storage = fakeStorage();
-    rememberReturnPath('/join/abc', storage, 0);
-    expect(readReturnPath(storage, 59 * 60_000)).toBe('/join/abc');
-    expect(readReturnPath(storage, 61 * 60_000)).toBe('/');
+    rememberReturnPath('/join/abc', null, storage, 0);
+    expect(readReturnPath('dana', storage, 59 * 60_000)).toBe('/join/abc');
+    expect(readReturnPath('dana', storage, 61 * 60_000)).toBe('/');
   });
 
   it.each(['not json', 'null', '{}', '{"path":"//evil.com","savedAt":1}', '{"path":5,"savedAt":1}'])(
     'falls back to the home page when the stored value is %s', raw => {
-      expect(readReturnPath(fakeStorage({ 'violella.returnPath': raw }), 1)).toBe('/');
+      expect(readReturnPath('dana', fakeStorage({ 'violella.returnPath': raw }), 1)).toBe('/');
     });
 });

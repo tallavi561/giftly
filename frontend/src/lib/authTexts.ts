@@ -24,6 +24,11 @@ export const LOGIN_TEXTS = {
   google: 'המשך עם Google',
   googleLoading: 'עוברים ל-Google...',
   orWithEmail: 'או עם מייל וסיסמה',
+  mismatch: 'הסיסמאות אינן תואמות',
+  confirmationSent: 'נשלח מייל אימות — בדוק את תיבת הדואר שלך',
+  emailNotConfirmed: 'יש לאשר את כתובת המייל לפני ההתחברות — בדוק את תיבת הדואר שלך',
+  emailMissing: 'הזן קודם את כתובת האימייל שלך למעלה',
+  resetSent: 'נשלח אליך מייל לאיפוס הסיסמה',
 };
 
 export const NEW_PASSWORD_TEXTS = {
@@ -38,6 +43,9 @@ export const NEW_PASSWORD_TEXTS = {
   savedTitle: 'הסיסמה נשמרה',
   savedIntro: 'בפעם הבאה אפשר להיכנס איתה.',
   continue: 'המשך לאתר',
+  offlineTitle: 'אין חיבור לשרת',
+  offlineIntro: 'לא הצלחנו לפתוח את הקישור. כדאי לבדוק את האינטרנט ולנסות שוב.',
+  retry: 'לנסות שוב',
   expiredTitle: 'הקישור כבר לא בתוקף',
   expiredIntro: 'קישור לבחירת סיסמה עובד פעם אחת ולזמן קצר. כאן אפשר לבקש קישור חדש במייל.',
   email: 'דואר אלקטרוני',

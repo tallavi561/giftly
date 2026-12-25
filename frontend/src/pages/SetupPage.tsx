@@ -79,7 +79,7 @@ export default function SetupPage() {
         avatar_url: form.avatar_url,
       });
       logger.info('User profile created');
-      navigate(readReturnPath(), { replace: true });
+      navigate(readReturnPath(user?.id), { replace: true });
     } catch (err) {
       setError((err as Error).message);
     } finally {

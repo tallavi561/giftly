@@ -24,12 +24,10 @@ import AppShellLayout from './components/AppShellLayout.js';
 // Sends to a step that has to come first, and remembers the page to come back to.
 function RedirectVia({ to }: { to: string }) {
   const { pathname, search } = useLocation();
-  const { hadUser } = useAuth();
-  // After signing out the page belongs to whoever just left, not to the next person.
-  const remember = to === SETUP_PATH || !hadUser;
+  const { lastUserId } = useAuth();
   useEffect(() => {
-    if (remember) rememberReturnPath(pathname + search);
-  }, [remember, pathname, search]);
+    rememberReturnPath(pathname + search, lastUserId);
+  }, [pathname, search, lastUserId]);
   return <Navigate to={to} replace />;
 }
 
@@ -44,15 +42,18 @@ function SetupGuard({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<'checking' | 'has-profile' | 'no-profile' | 'error'>('checking');
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || loading) return; // while loading, the address may still lead elsewhere
+    let left = false;
     setStatus('checking');
     api.userProfile.me()
       .then(() => {
+        if (left) return;
         forgetReturnPath(); // signed in and set up: arrived
         setStatus('has-profile');
       })
       .catch(err => setStatus(err instanceof ApiError && err.status === 404 ? 'no-profile' : 'error'));
-  }, [user]);
+    return () => { left = true; };
+  }, [user, loading]);
 
   if (loading) return <div className="loading">טוען...</div>;
   if (!user) return <RedirectVia to={LOGIN_PATH} />;

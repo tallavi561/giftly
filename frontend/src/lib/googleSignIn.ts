@@ -38,6 +38,6 @@ async function isGoogleEnabled({ supabaseUrl, anonKey, fetch }: GoogleSignInDeps
   });
   // The check only improves the message, so an unclear answer must not block signing in.
   if (!response.ok) return true;
-  const settings = await response.json();
+  const settings = await response.json().catch(() => null);
   return settings?.external?.google !== false;
 }
