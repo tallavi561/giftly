@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 - 2026-12-25
+
+- Cloud sessions report on issue 16 whether they work or rest, through a small hook (`status/report.mjs`,
+  `.claude/settings.json`). Only the session id, the time and the state are written. No app change.
+
 ## 1.1.0 - 2026-12-25
 
 - The app is now called Violella: screens, emails, page title and package name.

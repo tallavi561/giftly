@@ -12,7 +12,8 @@ UX-UI/
 WhatsApp Chat with הרגע קניתי - 11.txt
 # קבצים רגישים
 dbpassword.txt
-.claude/
+.claude/*
+!.claude/settings.json
 giftly-frontend.env
 ./input_gifts
 
