@@ -169,10 +169,27 @@
 .login-logo { align-items: flex-start; margin-bottom: 34px; } .login-logo .brand-logo { width: min(300px, 100%); }
 .login-tabs { background: #eaf6fc; padding: 5px; } .login-tab { font-size: 17px; padding: 11px 0; } .login-tab.active { background: #fff; color: var(--on-surface); box-shadow: none; }
 .login-submit-btn .material-symbols-outlined { display: none; }
-.form-field label { font-size: 15px; color: var(--on-surface); } .login-forgot button { font-size: 15px; }
-@media (max-width: 860px) { .login-card { grid-template-columns: minmax(0, 1fr); align-content: start; } .login-art { --art: clamp(112px, calc(100vh - 602px), 290px); order: 0; height: var(--art); border-radius: 0 0 50% 50% / 0 0 60px 60px; } .login-art::before { width: 360px; height: 360px; left: -130px; top: -150px; } .login-art::after { width: 280px; height: 280px; right: -70px; bottom: -130px; } .login-art .mosaic { width: 270px; height: calc(var(--art) * 0.76); gap: 12px; } .login-art .mosaic .material-symbols-outlined { font-size: calc(var(--art) * 0.2) !important; } .login-logo { margin-bottom: 20px; } }
-@supports (height: 1svh) { @media (max-width: 860px) { .login-art { --art: clamp(112px, calc(100svh - 602px), 290px); } } }
-@media (max-width: 860px) and (max-height: 720px) { .login-card-body { padding-top: 16px; padding-bottom: 16px; } .login-logo { margin-bottom: 8px; } .login-divider { margin: 8px 0; } }
+.form-field label { font-size: 15px; color: var(--on-surface); } .login-forgot button { font-size: 15px; min-height: 44px; } .login-forgot + .login-submit-btn { margin-top: 0; }
+/* On a phone the whole form fits the screen without scrolling: the form keeps its height and the
+   picture takes what is left, down to a strip of colour or nothing. */
+@media (max-width: 860px) {
+  .login-card { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  .login-card-body { flex: none; }
+  .login-logo { margin-bottom: 20px; }
+  .login-art { order: 0; flex: 1 1 0; min-height: 0; max-height: 290px; container-type: size; border-radius: 0 0 50% 50% / 0 0 60px 60px; }
+  .login-art::before { width: 360px; height: 360px; left: -130px; top: -150px; }
+  .login-art::after { width: 280px; height: 280px; right: -70px; bottom: -130px; }
+  /* The fixed sizes are for browsers without container units. */
+  .login-art .mosaic { width: 270px; height: 100px; height: 76cqh; gap: 12px; }
+  .login-art .mosaic .material-symbols-outlined { font-size: 36px !important; font-size: 20cqh !important; }
+}
+@container (max-height: 90px) { .login-art .mosaic { display: none; } }
+@media (max-width: 860px) and (max-height: 800px) { .login-card-body { padding-block: 16px; } .login-logo { margin-bottom: 8px; } .login-card .login-divider { margin: 8px 0; } }
+@media (max-width: 860px) and (max-height: 680px) {
+  .login-card-body { padding-block: 8px; } .login-logo .brand-logo { width: 184px; } .login-tabs { margin-bottom: 12px; }
+  .login-card .form-field { gap: 2px; margin-bottom: 8px; } .login-card .form-field input { min-height: 44px; padding-block: 10px; }
+  .login-forgot { margin: -4px 0 0; }
+}
 
 /* Fixed by Google's branding guidelines, not by our palette. */
 .google-btn { width: 100%; min-height: 48px; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; border-radius: 999px; font-size: 16px; font-weight: 600; transition: background 0.15s; }
