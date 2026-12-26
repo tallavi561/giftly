@@ -12,7 +12,7 @@ import ContactProfileFields from '../components/ContactProfileFields.js';
 import Avatar from '../components/Avatar.js';
 import AvatarPicker from '../components/AvatarPicker.js';
 import { useAuth } from '../context/AuthContext.js';
-import { useTexts, labelFor, formatDate, type Texts } from '../i18n/index.js';
+import { useDirectionIcons, useTexts, labelFor, formatDate, type Texts } from '../i18n/index.js';
 import { EVENT_TYPES, eventTypeLabel } from '../lib/storedHebrew.js';
 
 const logger = new Logger('ContactPage');
@@ -36,6 +36,7 @@ function urgentBadgeText(days: number, t: Texts): string {
 
 export default function ContactPage() {
   const t = useTexts();
+  const icons = useDirectionIcons();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -151,7 +152,7 @@ export default function ContactPage() {
           {/* Page header */}
           <div className="contact-page-header">
             <button className="icon-btn" onClick={() => navigate(-1)} title={t.common.back}>
-              <span className="material-symbols-outlined">chevron_right</span>
+              <span className="material-symbols-outlined">{icons.back}</span>
             </button>
             <button
               className="icon-btn"
@@ -290,7 +291,7 @@ export default function ContactPage() {
               <section className="card">
                 <div className="section-actions" style={{ marginBottom: 16 }}>
                   <h2 style={{ fontSize: 18, fontWeight: 700 }}>
-                    <span className="material-symbols-outlined" style={{ color: 'var(--primary)', fontSize: 20, marginLeft: 6 }}>event_upcoming</span>
+                    <span className="material-symbols-outlined" style={{ color: 'var(--primary)', fontSize: 20, marginInlineEnd: 6 }}>event_upcoming</span>
                     {t.contact.events}
                   </h2>
                   <button className="btn-ghost" onClick={() => setShowEventForm(s => !s)}>
@@ -345,7 +346,7 @@ export default function ContactPage() {
                             {days !== null ? (
                               <div>
                                 <div className="event-days-count">{days}</div>
-                                <div className="event-days-unit">{t.contact.daysLeft}</div>
+                                <div className="event-days-unit">{t.contact.daysLeft(days)}</div>
                               </div>
                             ) : <span />}
                             <button

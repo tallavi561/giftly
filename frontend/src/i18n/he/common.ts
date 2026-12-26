@@ -19,6 +19,8 @@ export const app = {
   retry: 'נסה שוב',
 };
 
+export const language = { label: 'שפה' };
+
 export const nav = {
   label: 'ניווט ראשי',
   home: 'בית',

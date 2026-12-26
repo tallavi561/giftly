@@ -1,0 +1,68 @@
+import type { Texts } from '../types.js';
+
+export const authErrors: Texts['authErrors'] = {
+  cancelled: 'Google sign-in was cancelled. You can try again, or sign in with email and password.',
+  googleUnavailable: 'Google sign-in is not available right now. You can sign in with email and password instead.',
+  googleEmailUnverified: 'The email of this Google account is not verified yet. Verify it with Google and try again, or use email and password.',
+  network: 'We cannot reach the server. Check your internet connection and try again.',
+  linkExpired: 'The link from the email has expired or was already used. Try signing in, or sign up again to get a new link.',
+  invalidCredentials: 'Wrong email or password. Try again, or press "Forgot password?".',
+  emailNotConfirmed: 'Please confirm your email before signing in. We sent a link to your inbox.',
+  userExists: 'There is already an account with this email. Switch to "Sign in".',
+  signupClosed: 'Sign-up is closed right now. Please try again later.',
+  weakPassword: 'That password is too weak. Choose a longer one, with letters and numbers.',
+  samePassword: 'That is your previous password. Please choose a different one.',
+  sessionExpired: 'Too much time has passed. Ask for a new link and try again.',
+  rateLimited: 'Too many attempts. Wait a few minutes and try again.',
+  unknown: 'Something went wrong and you were not signed in. You can try again.',
+};
+
+export const login: Texts['login'] = {
+  signInTab: 'Sign in',
+  signUpTab: 'Sign up',
+  email: 'Email',
+  emailPlaceholder: 'Your email',
+  password: 'Password',
+  passwordPlaceholder: 'Your password',
+  confirmPassword: 'Confirm password',
+  confirmPasswordPlaceholder: 'Type the password again',
+  forgotPassword: 'Forgot password?',
+  submitSignIn: 'Sign in',
+  submitSignUp: 'Create account',
+  google: 'Continue with Google',
+  googleLoading: 'Taking you to Google...',
+  orWithEmail: 'or with email and password',
+  mismatch: 'The passwords do not match',
+  confirmationSent: 'We sent you a confirmation email. Check your inbox.',
+  emailNotConfirmed: 'Please confirm your email before signing in. Check your inbox.',
+  emailMissing: 'Type your email address above first',
+  resetSent: 'We sent you an email to reset your password',
+};
+
+export const newPassword: Texts['newPassword'] = {
+  title: 'Choose a new password',
+  intro: 'After saving, you sign in with the new password.',
+  password: 'New password',
+  confirm: 'Once more, to be sure',
+  mismatch: 'The passwords do not match',
+  save: 'Save password',
+  saving: 'Saving...',
+  saveFailed: 'The password was not saved. You can try again.',
+  savedTitle: 'Password saved',
+  savedIntro: 'Use it next time you sign in.',
+  savedSignedOutIntro: 'You were signed out elsewhere in the meantime. You can now sign in with the new password.',
+  continue: 'Continue to the site',
+  toLogin: 'Go to sign in',
+  offlineTitle: 'No connection',
+  offlineIntro: 'We could not open the link. Check your internet connection and try again.',
+  retry: 'Try again',
+  expiredTitle: 'This link has expired',
+  expiredIntro: 'A password link works once, for a short time. You can ask for a new one by email here.',
+  email: 'Email',
+  sendLink: 'Send a new link',
+  sending: 'Sending...',
+  linkSent: 'We sent a new link. Check your inbox, and the spam folder too.',
+  backToLogin: 'Back to sign in',
+};
+
+export const passwordToggle: Texts['passwordToggle'] = { show: 'Show password', hide: 'Hide password' };

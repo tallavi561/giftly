@@ -52,12 +52,12 @@
 .top-bar-inner { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 72px; }
 .top-bar-brand { display: contents; }
 .top-bar-brand .brand-home { order: 3; }
-.top-bar-avatar-btn { order: 1; margin-left: auto; }
+.top-bar-avatar-btn { order: 1; }
 .top-bar-inner { justify-content: flex-start; gap: 6px; }
 .top-bar-avatar { box-shadow: none !important; }
-.top-bar-actions { order: 2; gap: 2px; display: flex; margin-left: 0; }
-.top-bar-avatar-btn { margin: 0 8px 0 0; min-width: 44px; min-height: 44px; }
-.top-bar-brand .brand-home { margin-right: 0; margin-left: 0; margin-inline-end: auto; }
+.top-bar-actions { order: 2; gap: 2px; display: flex; }
+.top-bar-avatar-btn { margin: 0; margin-inline-start: 8px; min-width: 44px; min-height: 44px; }
+.top-bar-brand .brand-home { margin-inline: 0 auto; }
 .icon-btn { border-radius: 50%; width: 44px; height: 44px; background: transparent; box-shadow: none; }
 .icon-btn:hover { background: var(--surface-container); box-shadow: none; }
 .icon-btn .material-symbols-outlined { font-size: 23px; font-variation-settings: 'FILL' 0, 'wght' 300; }
@@ -77,7 +77,7 @@
 .nav-item:hover, .nav-item.active { color: var(--on-surface); }
 .nav-item.active { font-weight: 600; }
 .nav-item .material-symbols-outlined { display: none; }
-.nav-marker { position: absolute; right: 0; bottom: 0; width: 25%; height: 2px; transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.2, 1), opacity 0.2s; }
+.nav-marker { position: absolute; inset-inline-start: 0; bottom: 0; width: 25%; height: 2px; transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.2, 1), opacity 0.2s; }
 .nav-marker::before { content: ''; position: absolute; inset: -2px 22px 0; border-radius: 4px 4px 0 0; background: var(--primary); }
 @media (max-width: 860px) {
   .top-bar-inner { height: 64px; padding: 0 16px; }
@@ -102,9 +102,9 @@
 .gender-pill, .cpf-toggle-btn { background: #fff; border: 1.5px solid #b9d6e4; border-radius: 999px; font-size: 15px; color: var(--on-surface); }
 .gender-pill.selected, .cpf-toggle-btn.active { background: var(--on-surface); border-color: var(--on-surface); color: #fff; }
 .btn-fab {
-  position: fixed; bottom: 32px; left: max(24px, calc(50% - 566px)); z-index: 40; width: 56px; height: 56px; border-radius: 50%;
+  position: fixed; bottom: 32px; inset-inline-end: max(24px, calc(50% - 566px)); z-index: 40; width: 56px; height: 56px; border-radius: 50%;
   display: grid; place-items: center; background: var(--primary); color: #fff; box-shadow: 0 6px 18px rgba(23,25,28,0.22); transition: background 0.2s;
 }
 .btn-fab:hover { background: #653cab; }
 .btn-fab .material-symbols-outlined { font-size: 28px; }
-@media (max-width: 860px) { .btn-fab { bottom: 88px; left: 16px; } }
+@media (max-width: 860px) { .btn-fab { bottom: 88px; inset-inline-end: 16px; } }

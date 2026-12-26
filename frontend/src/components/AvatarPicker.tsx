@@ -25,14 +25,14 @@ const OPTIONS: { mode: AvatarMode; icon: string; label: 'upload' | 'illustrated'
 export default function AvatarPicker({ mode, url, name, gender, birthDate, uploadPathPrefix, onChange }: Props) {
   const t = useTexts();
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState('');
+  const [failure, setFailure] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    setError('');
+    setFailure(null);
     setUploading(true);
     try {
       const ext = file.name.split('.').pop() || 'jpg';
@@ -42,7 +42,7 @@ export default function AvatarPicker({ mode, url, name, gender, birthDate, uploa
       const { data } = supabase.storage.from('avatars').getPublicUrl(path);
       onChange('photo', `${data.publicUrl}?t=${Date.now()}`);
     } catch (err) {
-      setError(t.avatar.uploadFailed((err as Error).message));
+      setFailure((err as Error).message);
     } finally {
       setUploading(false);
     }
@@ -85,7 +85,7 @@ export default function AvatarPicker({ mode, url, name, gender, birthDate, uploa
         })}
       </div>
       <p className="avatar-picker-desc">{uploading ? t.avatar.uploading : t.avatar[`${mode}Description`]}</p>
-      {error && <p className="error-msg">{error}</p>}
+      {failure !== null && <p className="error-msg">{t.avatar.uploadFailed(failure)}</p>}
     </div>
   );
 }

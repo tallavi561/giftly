@@ -313,7 +313,7 @@ export default function ContactsListPage() {
         <div className="modal-overlay" onClick={() => setShowForm(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <h3>
-              <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginLeft: 8, fontSize: 22 }}>person_add</span>
+              <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginInlineEnd: 8, fontSize: 22 }}>person_add</span>
               {t.contacts.newContact}
             </h3>
             <form onSubmit={createContact} className="fields-stack">
@@ -426,7 +426,7 @@ export default function ContactsListPage() {
           <aside className="panel">
             <div className="panel-header">
               <h2>
-                <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginLeft: 8 }}>history</span>
+                <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginInlineEnd: 8 }}>history</span>
                 {t.contacts.historyTitle}
               </h2>
               <button className="panel-close" onClick={() => setShowHistory(false)}>
@@ -449,7 +449,7 @@ export default function ContactsListPage() {
                   <div key={r.id} className="history-list-item">
                     <div className="history-item-top">
                       <span className="history-contact-name">{r.contact?.name ?? '—'}</span>
-                      <span className="history-price">~{r.estimated_price} ₪</span>
+                      <span className="history-price">{t.contacts.approximatePrice(r.estimated_price)}</span>
                     </div>
                     <p className="history-title">{r.title}</p>
                     <p className="history-date">{formatDate(new Date(r.created_at))}</p>

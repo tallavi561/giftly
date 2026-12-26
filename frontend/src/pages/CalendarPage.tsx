@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { hebrewToGregorianInYear, formatHebrewDate } from '../lib/hebrewDate.js';
-import { useTexts, type Texts } from '../i18n/index.js';
+import { useDirectionIcons, useTexts, type Texts } from '../i18n/index.js';
 import { EVENT_TYPES, eventTypeLabel } from '../lib/storedHebrew.js';
 
 interface CalendarEvent {
@@ -53,6 +53,7 @@ function firstDayOfWeek(year: number, month: number) {
 
 export default function CalendarPage() {
   const t = useTexts();
+  const icons = useDirectionIcons();
   const navigate = useNavigate();
   const now = new Date();
   const [viewYear, setViewYear]   = useState(now.getFullYear());
@@ -160,11 +161,11 @@ export default function CalendarPage() {
           <h1>{t.calendar.title}</h1>
           <div className="cal-month-nav">
             <button className="cal-nav-btn" onClick={prevMonth}>
-              <span className="material-symbols-outlined">chevron_right</span>
+              <span className="material-symbols-outlined">{icons.back}</span>
             </button>
             <span className="cal-month-label">{t.gregorianMonths[viewMonth]} {viewYear}</span>
             <button className="cal-nav-btn" onClick={nextMonth}>
-              <span className="material-symbols-outlined">chevron_left</span>
+              <span className="material-symbols-outlined">{icons.next}</span>
             </button>
           </div>
         </div>

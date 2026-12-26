@@ -8,6 +8,7 @@ import ContactProfileFields from '../components/ContactProfileFields.js';
 import LocationBirthFields from '../components/LocationBirthFields.js';
 import AvatarPicker, { type AvatarMode } from '../components/AvatarPicker.js';
 import { useTexts } from '../i18n/index.js';
+import LanguageSelector from '../components/LanguageSelector.js';
 
 export default function ProfilePage() {
   const t = useTexts();
@@ -158,6 +159,8 @@ export default function ProfilePage() {
                     ))}
                   </div>
                 </div>
+
+                <LanguageSelector />
 
                 {error && <p className="error-msg">{error}</p>}
 

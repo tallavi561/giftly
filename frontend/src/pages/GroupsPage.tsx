@@ -116,7 +116,7 @@ export default function GroupsPage() {
         <div className="modal-overlay" onClick={() => setShowForm(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <h3>
-              <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginLeft: 8, fontSize: 22 }}>group_add</span>
+              <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginInlineEnd: 8, fontSize: 22 }}>group_add</span>
               {t.groups.newGroup}
             </h3>
             <form onSubmit={createGroup} className="fields-stack">

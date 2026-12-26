@@ -51,8 +51,9 @@ export const profile = {
 };
 
 export const setup = {
-  /** Two parts of one heading: the second must not break across lines. */
-  welcome: (brand: string): [string, string] => ['ברוכים הבאים', `ל-${brand}`],
+  /** Two parts of one heading: the second must not break across lines. It is a
+   *  list so that the page keeps the same text nodes as before. */
+  welcome: (brand: string): [string, string[]] => ['ברוכים הבאים', ['ל-', brand]],
   intro: 'בואו נכיר אתכם קצת יותר כדי שנוכל להציע את המתנות המושלמות.',
   photoSection: 'תמונת פרופיל',
   basicsSection: 'פרטים בסיסיים',

@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext.js';
 import LocationBirthFields from '../components/LocationBirthFields.js';
 import InterestPicker from '../components/InterestPicker.js';
 import AvatarPicker, { type AvatarMode } from '../components/AvatarPicker.js';
-import { useTexts } from '../i18n/index.js';
+import { useDirectionIcons, useTexts } from '../i18n/index.js';
 
 const logger = new Logger('SetupPage');
 
@@ -23,6 +23,7 @@ const GENDER_OPTIONS = ['female', 'male', 'other'] as const;
 
 export default function SetupPage() {
   const t = useTexts();
+  const icons = useDirectionIcons();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [form, setForm] = useState({
@@ -210,7 +211,7 @@ export default function SetupPage() {
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button type="submit" className="btn-filled" disabled={loading} style={{ padding: '14px 32px', fontSize: '16px', borderRadius: 'var(--r-full)' }}>
                 {loading ? t.common.saving : t.setup.submit}
-                {!loading && <span className="material-symbols-outlined" style={{ fontSize: 18, marginRight: 6 }}>arrow_back</span>}
+                {!loading && <span className="material-symbols-outlined" style={{ fontSize: 18, marginInlineStart: 6 }}>{icons.forward}</span>}
               </button>
             </div>
           </form>
