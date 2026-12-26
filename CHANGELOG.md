@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 - 2026-12-26
+
+- On a phone, signing in and signing up fit the screen without scrolling: the picture takes only the room
+  the form leaves, and small screens get tighter spacing.
+- "Forgot password" is easier to tap.
+
 ## 1.3.0 - 2026-12-25
 
 - Groundwork for more languages: every text of the site moved into the Hebrew language folder
